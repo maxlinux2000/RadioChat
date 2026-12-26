@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""RadioChat: chat por radio con interfaz web y modos intercambiables."""
+import argparse
+import asyncio
+import hmac
+import json
+import logging
+import os
+import shutil
+import signal
+import sys
+import threading
+import urllib.request
+import webbrowser
+from pathlib import Path
+from urllib.parse import urlsplit
+import numpy as np
+from aiohttp import WSMsgType, web
+from nucleo.audio import CanalSimulado
+from nucleo.comun import VERSION
+from nucleo.estacion import MODOS, Estacion, Parado, valida_config
+from nucleo.idioma import IDIOMAS, TEXTOS, _, del_sistema, traduce
+from nucleo import escritorio
+from nucleo.sistema import EMPAQUETADO, LINUX, MAC, RECURSOS, aviso_grave, carpeta_datos
+
+AQUI = RECURSOS
+PUERTO = 8073
+WEB = ("mapa.js", "agenda.js", "tema.js", "idioma.js", "icono.svg")
+LOCALES = ("127.0.0.1", "localhost", "::1")
+ZONAS = ("IN80DK", "IN80FL", "IN80HM", "IN80JN", "IN80LO", "IN80NP")
+
+
+class Sala:
+    """Clientes web conectados a una cosa (una estación o el laboratorio)."""
+    def __init__(self):
+        self.clientes = set()
+
+    def avisa(self, d):
+        for q in self.clientes:
+            if q.qsize() < 200 or d["t"] != "cascada":
+                q.put_nowait(d)
+
+
+class SalaEstacion(Sala):
+    def __init__(self, carpeta, audio=None):
+        super().__init__()
+        self.est = Estacion(carpeta, self.avisa, audio, agil=audio is not None)
+
+    def saludo(self):
+        return [self.est.todo(), self.est.estado()]
+
+    async def orden(self, d, q):
+        o, e = d["o"], self.est
+        if o == "manda":
+            e.manda(d["otro"], d["texto"], str(d.get("via") or ""))
+        elif o == "duracion":
+            q.put_nowait(dict(t="duracion", texto=d["texto"], **e.duracion(d["otro"], d["texto"], str(d.get("via") or ""))))
+        elif o == "vias":
+            q.put_nowait(dict(t="vias", otro=d["otro"], v=e.elegido.vias(d["otro"])))
+        elif o == "leido":
+            e.leido(d["otro"])
+        elif o == "nota":
+            e.anota(d["indicativo"], d["nota"])
+        elif o == "fondo":
+            e.pon_fondo(d["fondo"])
+        elif o == "olvida":
+            e.olvida(d["indicativo"])
+        elif o == "reintenta":
+            e.reintenta(int(d["n"]))
+        elif o == "cancela":
+            e.cancela(int(d["n"]))
+        elif o == "anuncio":
+            e.elegido.est.anunciate()             # por la radio del modo en el que se escribe
+        elif o == "puente":
+            e.pon_puente(d["si"])
+        elif o == "dispositivos":
+            q.put_nowait(dict(t="dispositivos", **await e.dispositivos(bool(d.get("busca")))))
+        elif o == "prueba":
+            try:
+                await e.radios[min(int(d.get("radio", 0)), len(e.radios) - 1)].prueba(d.get("que") != "ptt")
+            except (RuntimeError, Parado) as x:
+                raise ValueError(str(x)) from None
+        elif o == "red":
+            await e.cambia_red(d["red"])
+            self.avisa(e.todo())
+        elif o == "calla":
+            e.calla()
+        elif o == "config":
+            await e.cambia_config(d["cfg"])
+            self.avisa(e.todo())
+            q.put_nowait(dict(t="guardado"))
+
+
+class Laboratorio(Sala):
+    """Modo desarrollador: varias estaciones que se oyen por un canal simulado."""
+    def __init__(self, carpeta):
+        super().__init__()
+        self.carpeta, self.canal, self.pmr, self.salas, self.cerrojo = Path(carpeta), None, None, [], asyncio.Lock()
+
+    def saludo(self):
+        return [dict(t="lab", sesiones=[s.est.cfg["indicativo"] for s in self.salas],
+                     enlaces=self.canal.enlaces if self.canal else [])]
+
+    async def empieza(self, n):
+        async with self.cerrojo:
+            await self._para()
+            self.canal = CanalSimulado(10, n)
+            self.pmr = CanalSimulado(25, n, vox=1)        # los walkies: más señal, y VOX que tarda en soltar
+            for i in range(n):
+                s = SalaEstacion(self.carpeta / f"sesion{i + 1}", dict(cb=self.canal.punto(), pmr=self.pmr.punto()))
+                if not s.est.cfg["indicativo"]:
+                    s.est.cfg = valida_config(dict(indicativo=f"30XYZ{101 + i}", localizador=ZONAS[i],
+                                                   info=f"RadioChat {i + 1}"))
+                self.salas.append(s)
+                await s.est.arranca()
+
+    async def _para(self):
+        for s in self.salas:
+            await s.est.para()
+            s.avisa(dict(t="fin"))
+        self.salas = []
+        for c in (self.canal, self.pmr):
+            if c:
+                c.cierra()
+        self.canal = self.pmr = None
+
+    async def orden(self, d, q):
+        o = d["o"]
+        if o == "empieza":
+            n = int(d["n"])
+            if not 2 <= n <= 6:
+                raise ValueError(_("El laboratorio admite de 2 a 6 sesiones"))
+            await self.empieza(n)
+        elif o == "para":
+            async with self.cerrojo:
+                await self._para()
+        elif o == "borra":
+            async with self.cerrojo:
+                n = len(self.salas)
+                await self._para()
+                for i in range(6):
+                    shutil.rmtree(self.carpeta / f"sesion{i + 1}", ignore_errors=True)
+            if n:
+                await self.empieza(n)
+        elif o == "enlace" and self.canal:
+            i, j, v = int(d["i"]), int(d["j"]), d["v"]
+            k = len(self.salas)
+            if not (0 <= i < k and 0 <= j < k and i != j):
+                raise ValueError(_("Enlace no válido"))
+            v = None if v is None else max(-20.0, min(30.0, float(v)))
+            self.canal.enlaces[i][j] = self.canal.enlaces[j][i] = v
+        elif o in ("todas", "cadena") and self.canal:
+            k = len(self.salas)
+            self.canal.enlaces = [[10 if i != j and (o == "todas" or abs(i - j) == 1) else None
+                                   for j in range(k)] for i in range(k)]
+        elif o == "anuncia":
+            for s in self.salas:
+                for r in s.est.radios:
+                    r.anunciate()
+        for m in self.saludo():
+            self.avisa(m)
+
+
+class Servidor:
+    def __init__(self, a):
+        self.host, self.puerto, self.clave = a.host, a.puerto, a.clave
+        self.radio = None if a.dev else SalaEstacion(a.datos)
+        self.lab = Laboratorio(Path(a.datos) / "laboratorio")
+        self.bucle, self.fin, self.url, self.sin_empezar = None, None, "", False
+        self.saliendo = False
+
+    def permitido(self, req):
+        """Solo la propia página puede dar órdenes: evita que otra web abierta transmita por ti."""
+        nombre = urlsplit("//" + req.host).hostname
+        if not self.clave and nombre not in LOCALES:
+            return False
+        origen = req.headers.get("Origin")
+        return origen is None or urlsplit(origen).netloc == req.host
+
+    def _html(nombre):
+        async def pagina(self, req):
+            if nombre == "index.html" and "s" not in req.match_info and not self.radio:
+                raise web.HTTPFound("/dev/")
+            return web.FileResponse(AQUI / "web" / nombre, headers={"Cache-Control": "no-cache"})
+        return pagina
+
+    async def recurso(self, req):
+        """Código y datos del mapa: van con el programa, no se pide nada a Internet."""
+        nombre = req.match_info["f"]
+        if nombre == "textos.js":
+            return web.Response(text="const TEXTOS=" + json.dumps(TEXTOS, ensure_ascii=False), content_type="text/javascript",
+                                headers={"Cache-Control": "no-cache"})
+        if nombre in (*WEB, "claro.webp", "oscuro.webp"):
+            return web.FileResponse(AQUI / "web" / ("fondos" if nombre.endswith("webp") else "") / nombre, headers={"Cache-Control": "no-cache"})
+        if nombre not in ("mundo.bin", "lugares.txt"):
+            raise web.HTTPNotFound()
+        f = AQUI / "web" / "mapa" / (nombre + ".gz")
+        tipo = "text/plain; charset=utf-8" if nombre.endswith("txt") else "application/octet-stream"
+        return web.Response(body=await asyncio.to_thread(f.read_bytes),
+                            headers={"Content-Encoding": "gzip", "Content-Type": tipo, "Cache-Control": "max-age=86400"})
+
+    @staticmethod
+    def idioma(req):
+        i = req.query.get("idioma", "es")
+        return i if i in IDIOMAS else "es"
+
+    async def quien(self, req):
+        """Para que una segunda apertura del programa sepa que ya hay uno."""
+        return web.json_response(dict(programa="RadioChat", version=VERSION, dev=not self.radio))
+
+    # -------------------------------------------------------- abrir y cerrar
+    def abre_pagina(self):
+        if LINUX:                                 # en otro hilo: puede tardar, y aquí se atiende la radio
+            threading.Thread(target=escritorio.abre, args=(self.url,), daemon=not self.saliendo).start()
+        else:
+            webbrowser.open(self.url)
+
+    def despide(self):
+        """Botón Salir: avisa a las páginas abiertas y acaba."""
+        for s in [self.lab, *self.lab.salas, *([self.radio] if self.radio else [])]:
+            s.avisa(dict(t="adios"))
+        self.bucle.call_later(0.4, self.fin.set)
+
+    def sal(self):
+        """Lo mismo, desde otro hilo (el Dock de macOS)."""
+        if self.bucle:
+            self.bucle.call_soon_threadsafe(self.despide)
+        else:
+            self.sin_empezar = True
+
+    def clave_mala(self, req):
+        return self.clave and not hmac.compare_digest(req.query.get("clave", "").encode(), self.clave.encode())
+
+    async def fondo(self, req):
+        """La imagen de fondo de la persona: se guarda con sus datos, no sale de este equipo."""
+        sala = self.sala(req)
+        if not self.permitido(req) or self.clave_mala(req):
+            raise web.HTTPForbidden()
+        if sala is None:
+            raise web.HTTPNotFound()
+        f = sala.est.carpeta / "fondo.img"
+        if req.method == "POST":
+            try:
+                sala.est.pon_fondo("propio", await req.read())
+            except ValueError as e:
+                raise web.HTTPBadRequest(text=traduce(str(e), self.idioma(req)))
+            return web.Response(text="ok")
+        if not f.exists():
+            raise web.HTTPNotFound()
+        b = await asyncio.to_thread(f.read_bytes)
+        tipo = "image/jpeg" if b[:2] == b"\xff\xd8" else "image/png" if b[:4] == b"\x89PNG" else "image/webp"
+        return web.Response(body=b, content_type=tipo,
+                            headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})
+
+    chat, taller = _html("index.html"), _html("laboratorio.html")
+
+    def sala(self, req):
+        if req.path.startswith("/dev/ws"):
+            return self.lab
+        if "s" in req.match_info:
+            i = int(req.match_info["s"]) - 1
+            return self.lab.salas[i] if 0 <= i < len(self.lab.salas) else None
+        return self.radio
+
+    async def ws(self, req):
+        if not self.permitido(req):
+            raise web.HTTPForbidden()
+        ws = web.WebSocketResponse(heartbeat=20, max_msg_size=20000)
+        await ws.prepare(req)
+        if self.clave_mala(req):
+            await asyncio.sleep(1)
+            await ws.close(code=4001)
+            return ws
+        sala, q, idioma = self.sala(req), asyncio.Queue(), self.idioma(req)
+        if sala is None:
+            await ws.close(code=4004)
+            return ws
+        sala.clientes.add(q)
+        for m in sala.saludo():
+            q.put_nowait(m)
+
+        async def saca():
+            while True:
+                m = await q.get()
+                if m["t"] == "fin":
+                    await ws.close(code=4004)
+                    return
+                await ws.send_json(m if m["t"] == "cascada" else traduce(m, idioma))
+        envio = asyncio.create_task(saca())
+        try:
+            async for m in ws:
+                if m.type != WSMsgType.TEXT:
+                    continue
+                try:
+                    d = m.json()
+                    if d["o"] == "salir":
+                        self.despide()
+                    else:
+                        await sala.orden(d, q)
+                except (ValueError, KeyError, TypeError, AttributeError) as e:
+                    q.put_nowait(dict(t="error", texto=str(e) if type(e) is ValueError else _("Orden no válida")))
+        finally:
+            sala.clientes.discard(q)
+            envio.cancel()
+        return ws
+
+    async def corre(self, a):
+        app = web.Application(client_max_size=8 * 1024 ** 2)
+        app.add_routes([web.get("/", self.chat), web.get("/ws", self.ws), web.get("/version", self.quien),
+                        web.get("/web/{f}", self.recurso), web.get("/mapa/{f}", self.recurso), web.get("/fondo", self.fondo),
+                        web.post("/fondo", self.fondo), web.get(r"/dev/{s:\d}/fondo", self.fondo),
+                        web.post(r"/dev/{s:\d}/fondo", self.fondo),
+                        web.get("/dev/", self.taller), web.get("/dev/ws", self.ws),
+                        web.get(r"/dev/{s:\d}/", self.chat), web.get(r"/dev/{s:\d}/ws", self.ws)])
+        runner = web.AppRunner(app, shutdown_timeout=1)
+        await runner.setup()
+        self.bucle, self.fin = asyncio.get_running_loop(), asyncio.Event()
+        try:
+            abierto = await self._ocupa_puerto(runner, a)
+            if abierto or self.sin_empezar:
+                return
+            if self.radio:
+                await self.radio.est.arranca()
+            else:
+                await self.lab.empieza(a.dev)
+            print("RadioChat:", self.url, "(Ctrl+C)", flush=True)
+            if not a.sin_navegador:
+                self.abre_pagina()
+            for s in (signal.SIGINT, signal.SIGTERM):
+                try:
+                    self.bucle.add_signal_handler(s, self.fin.set)
+                except (NotImplementedError, RuntimeError, ValueError):      # Windows, o fuera del hilo principal
+                    pass
+            await self.fin.wait()
+        finally:                                  # deja siempre la emisora en recepción
+            async with self.lab.cerrojo:
+                await self.lab._para()
+            if self.radio:
+                await self.radio.est.para()
+            await runner.cleanup()
+
+    async def _ocupa_puerto(self, runner, a):
+        """Coge el puerto, o uno de los siguientes si lo usa otro programa. True si RadioChat ya estaba abierto."""
+        casa = "127.0.0.1" if self.host == "0.0.0.0" else f"[{self.host}]" if ":" in self.host else self.host
+        for p in (self.puerto,) if self.puerto else range(PUERTO, PUERTO + 10):
+            self.url = f"http://{casa}:{p}/" + ("dev/" if a.dev else "")
+            try:
+                await web.TCPSite(runner, self.host, p).start()
+                return False
+            except OSError:
+                q = await asyncio.to_thread(_quien_hay, f"http://{casa}:{p}/version")
+                if q and bool(q.get("dev")) == bool(a.dev):
+                    print("RadioChat:", self.url, flush=True)
+                    if not a.sin_navegador:
+                        self.saliendo = True      # este proceso acaba ya: que espere a que se abra
+                        self.abre_pagina()
+                    return True
+        raise SystemExit(_("No se puede usar el puerto {p}: lo ocupa otro programa. Prueba con --puerto 8090",
+                           p=self.puerto or PUERTO).en(del_sistema()))
+
+
+def _quien_hay(url):
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url, timeout=2) as r:
+            d = json.load(r)
+        return d if d.get("programa") == "RadioChat" else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def comprueba():
+    """--comprueba: ¿están todas las piezas? Lo usan los paquetes para probarse."""
+    from nucleo.audio import _sd
+    import serial
+    faltan = [f for f in ("web/index.html", "web/mapa/mundo.bin.gz", "web/fondos/claro.webp") if not (AQUI / f).exists()]
+    if [m.clave for m in MODOS][:3] != ["chat", "js8", "rattlegram"]:
+        faltan.append("modos")
+    else:
+        from modos.rattlegram.modem import Receptor, modula
+        if [r.texto for r in Receptor().alimenta(np.pad(modula(b"hola", "PRUEBA", 12000), 6000))][-1:] != ["hola"]:
+            faltan.append("rattlegram")
+    print("RadioChat", VERSION, "| Python", sys.version.split()[0], "|", sys.platform, "|", _sd().get_portaudio_version()[1],
+          "| pyserial", serial.__version__, "|", *[m.nombre for m in MODOS], flush=True)
+    if faltan:
+        raise SystemExit("faltan: " + ", ".join(faltan))
+
+
+def hereda_datos(nueva):
+    """Copia los mensajes y ajustes de cuando el programa se llamaba JS8Chat."""
+    vieja = nueva.parent / "js8chat"
+    if nueva.exists() or not (vieja / "config.json").exists():
+        return
+    shutil.copytree(vieja, nueva, ignore=shutil.ignore_patterns("laboratorio"))
+    if (nueva / "js8chat.db").exists():
+        (nueva / "js8chat.db").rename(nueva / "radiochat.db")
+
+
+def main():
+    idioma = del_sistema()
+
+    def t(x):
+        return _(x).en(idioma)
+    p = argparse.ArgumentParser(prog="radiochat", description=t("Chat por radio con interfaz web"))
+    p.add_argument("--dev", type=int, nargs="?", const=4, metavar="N",
+                   help=t("modo desarrollador: N sesiones simuladas (2 a 6, por defecto 4), sin radio"))
+    p.add_argument("--puerto", "--port", type=int, help=t("puerto de la página (por defecto 8073, o el siguiente libre)"))
+    p.add_argument("--host", default="127.0.0.1", help=t("0.0.0.0 para abrirlo desde el móvil (exige --clave)"))
+    p.add_argument("--clave", "--password", default="", help=t("contraseña de acceso"))
+    p.add_argument("--datos", "--data", help=t("carpeta de mensajes y ajustes"))
+    p.add_argument("--sin-navegador", "--no-browser", action="store_true", help=t("no abre la página"))
+    p.add_argument("--comprueba", "--check", action="store_true", help=t("comprueba la instalación y acaba"))
+    p.add_argument("--version", action="version", version=VERSION)
+    a = p.parse_args([x for x in sys.argv[1:] if not x.startswith("-psn")])      # -psn: lo añadía el Finder antiguo
+    if a.comprueba:
+        return comprueba()
+    if a.dev is not None and not 2 <= a.dev <= 6:
+        p.error(t("--dev admite de 2 a 6 sesiones"))
+    if a.host not in LOCALES and not a.clave:
+        p.error(t("para abrirlo a la red hay que poner --clave: quien entre podrá transmitir con tu radio"))
+    if not a.datos:
+        a.datos = carpeta_datos()
+        hereda_datos(a.datos)
+    if LINUX and not a.sin_navegador:
+        escritorio.registra()
+    s = Servidor(a)
+
+    def trabajo():
+        try:
+            asyncio.run(s.corre(a))
+        except KeyboardInterrupt:
+            pass
+        except SystemExit as e:
+            aviso_grave(e.code)
+            if not (MAC and EMPAQUETADO):
+                raise SystemExit(1) from None
+        except Exception as e:
+            logging.exception("fallo al arrancar")
+            aviso_grave(f"{type(e).__name__}: {e}")
+            if not (MAC and EMPAQUETADO):
+                raise SystemExit(1) from None
+    if MAC and EMPAQUETADO:
+        from nucleo import mac
+        mac.corre(trabajo, s)
+    else:
+        trabajo()
+
+
+def prepara_salida():
+    """Sin terminal (Windows y macOS) no hay dónde escribir: lo que se diga va a un archivo."""
+    if EMPAQUETADO and (sys.stdout is None or sys.stderr is None):
+        try:
+            f = open(carpeta_datos() / "radiochat.log", "w", encoding="utf8", buffering=1)
+        except OSError:
+            f = open(os.devnull, "w")
+        sys.stdout, sys.stderr = sys.stdout or f, sys.stderr or f
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
+
+
+if __name__ == "__main__":
+    prepara_salida()
+    main()

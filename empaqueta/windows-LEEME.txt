@@ -1,0 +1,26 @@
+﻿RadioChat - Windows portable
+
+[ES] Descomprime la carpeta donde quieras (también en un USB) y abre RadioChat.exe. Se abre en tu navegador.
+     Si Windows avisa de que no conoce el programa: "Más información" y "Ejecutar de todas formas".
+     Tus mensajes y ajustes quedan en la carpeta "datos", aquí al lado. Para actualizar, consérvala.
+     Para cerrarlo: menú (tres rayas) > Programa > Salir de RadioChat.
+
+[EN] Unzip the folder wherever you like (a USB stick is fine) and open RadioChat.exe. It opens in your browser.
+     If Windows says it does not recognise the program: "More info", then "Run anyway".
+     Your messages and settings are kept in the "datos" folder next to this file. Keep it when you update.
+     To close it: menu (three lines) > Program > Quit RadioChat.
+
+[FR] Décompressez le dossier où vous voulez (clé USB comprise) et ouvrez RadioChat.exe. Il s'ouvre dans le navigateur.
+     Si Windows ne reconnaît pas le programme : « Informations complémentaires », puis « Exécuter quand même ».
+     Vos messages et réglages sont dans le dossier « datos », à côté. Conservez-le lors des mises à jour.
+     Pour le fermer : menu (trois traits) > Programme > Quitter RadioChat.
+
+[IT] Estrai la cartella dove vuoi (anche su una chiavetta USB) e apri RadioChat.exe. Si apre nel browser.
+     Se Windows non riconosce il programma: "Ulteriori informazioni", poi "Esegui comunque".
+     Messaggi e impostazioni restano nella cartella "datos", qui accanto. Conservala quando aggiorni.
+     Per chiuderlo: menu (tre linee) > Programma > Esci da RadioChat.
+
+[DE] Entpacke den Ordner an einen beliebigen Ort (auch auf einen USB-Stick) und öffne RadioChat.exe. Es öffnet sich im Browser.
+     Falls Windows das Programm nicht kennt: "Weitere Informationen", dann "Trotzdem ausführen".
+     Nachrichten und Einstellungen liegen im Ordner "datos" nebenan. Behalte ihn beim Aktualisieren.
+     Beenden: Menü (drei Striche) > Programm > RadioChat beenden.

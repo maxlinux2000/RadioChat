@@ -1,0 +1,8 @@
+/construye/
+/salida/
+/entorno/
+/datos/
+/radiochat
+__pycache__/
+*.pyc
+.DS_Store

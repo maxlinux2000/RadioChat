@@ -1,0 +1,62 @@
+"""Lo propio de Windows y macOS, imitado: carpetas de datos, WASAPI y el Dock. Los paquetes de verdad se prueban en GitHub."""
+import importlib, os, pathlib, sys, tempfile, threading, types
+RAIZ = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(RAIZ))
+real = sys.platform; T = pathlib.Path(tempfile.mkdtemp())
+def sistema(plataforma, **e):
+    sys.platform = plataforma; os.environ.update(e)
+    try:
+        import nucleo.sistema as s; importlib.reload(s); return s.carpeta_datos()
+    finally: sys.platform = real
+assert sistema("linux", XDG_DATA_HOME=str(T / "x")) == T / "x/radiochat"
+assert sistema("darwin").parts[-3:] == ("Library", "Application Support", "RadioChat")
+assert sistema("win32", APPDATA=str(T / "app")) == T / "app/RadioChat"
+sys.frozen, sys._MEIPASS, exe = True, str(RAIZ), sys.executable; (T / "usb").mkdir(); sys.executable = str(T / "usb/RadioChat.exe")
+assert sistema("win32") == (T / "usb").resolve() / "datos", "portable: los datos van junto al programa"
+sys.executable = str(T / "archivo/RadioChat.exe"); (T / "archivo").write_text("")
+assert sistema("win32") == T / "app/RadioChat", "si no se puede escribir al lado, en la carpeta del usuario"
+del sys.frozen, sys._MEIPASS; sys.executable = exe; sistema(real); print("carpetas correctas")
+# AppImage: entrada del menú con una ruta complicada, y el navegador
+if real.startswith("linux"):
+    import nucleo.escritorio as es
+    casa = T / "casa"; os.environ["XDG_DATA_HOME"] = str(casa); imagen = T / 'Mis $cosas 100% "x".AppImage'; imagen.write_text(""); os.environ["APPIMAGE"] = str(imagen)
+    (T / "app").mkdir(exist_ok=True); (T / "radiochat.png").write_bytes((RAIZ / "empaqueta/icono.png").read_bytes()); es.RECURSOS = T / "app"; es.registra()
+    e = (casa / "applications/radiochat.desktop").read_text(); import re
+    orden = next(l for l in e.splitlines() if l.startswith("Exec="))[5:].removeprefix("env ").replace("\\\\", "\\").replace("%%", "%"); assert orden[0] == orden[-1] == '"' and re.sub(r"\\(.)", r"\1", orden[1:-1]) == str(imagen), orden
+    assert (casa / "icons/hicolor/256x256/apps/radiochat.png").stat().st_size > 5000
+    b = T / "bin"; b.mkdir(); (b / "xdg-open").write_text(f'#!/bin/sh\necho "$1 $APPIMAGE" > "{T}/url"\n'); (b / "xdg-open").chmod(0o755); os.environ["PATH"] = f"{b}:{os.environ['PATH']}"
+    assert es.abre("http://127.0.0.1:8073/") and (T / "url").read_text().split() == ["http://127.0.0.1:8073/"]; del os.environ["APPIMAGE"]; print("menú y navegador en Linux correctos")
+# WASAPI necesita que se le pida convertir la frecuencia
+import nucleo.audio as au
+class Flujo:
+    def __init__(s, **k): s.k = k
+sd = types.ModuleType("sounddevice"); sd.InputStream = type("I", (Flujo,), {}); sd.OutputStream = type("O", (Flujo,), {}); sd.PortAudioError = OSError
+sd.query_devices = lambda d=None, t=None: dict(hostapi=0); sd.query_hostapis = lambda i=None: dict(name=api); sd.WasapiSettings = lambda **k: k
+sys.modules["sounddevice"] = sd; au.WINDOWS = True
+for api, espera in (("Windows WASAPI", dict(auto_convert=True)), ("MME", None)):
+    assert au.AudioTarjeta._abre(sd.InputStream, "x").k.get("extra_settings") == espera
+print("audio de Windows correcto")
+# macOS: un AppKit de mentira. El hilo principal atiende al Dock; el servidor va en otro y acaba antes de que se cierre la app
+hechos, cola, fin = [], [], threading.Event()
+class NSObject:
+    @classmethod
+    def alloc(c): return c()
+    def init(s): return s
+class App:
+    def setDelegate_(s, d): s.d = d
+    def setActivationPolicy_(s, p): pass
+    def setMainMenu_(s, m): pass
+    def terminate_(s, _):
+        if s.d.applicationShouldTerminate_(s) == 1: hechos.append("cerrada"); fin.set()
+    def run(s):
+        s.d.applicationShouldHandleReopen_hasVisibleWindows_(s, False); s.terminate_(None)      # clic en el Dock, y Cmd+Q
+        while not fin.wait(.02):
+            while cola: f, a = cola.pop(0); f(*a)
+class Menu(NSObject):
+    def __getattr__(s, n): return lambda *a: None
+app = App(); ak = types.ModuleType("AppKit"); ak.NSApplication = types.SimpleNamespace(sharedApplication=lambda: app); ak.NSApplicationActivationPolicyRegular = 0; ak.NSMenu = ak.NSMenuItem = Menu
+fo = types.ModuleType("Foundation"); fo.NSObject = NSObject; po = types.ModuleType("PyObjCTools"); po.AppHelper = types.SimpleNamespace(callAfter=lambda f, *a: cola.append((f, a)))
+sys.modules.update(AppKit=ak, Foundation=fo, PyObjCTools=po)
+para = threading.Event(); srv = types.SimpleNamespace(abre_pagina=lambda: hechos.append("página"), sal=para.set)
+def trabajo(): para.wait(5); hechos.append("servidor parado")
+from nucleo import mac; mac.corre(trabajo, srv)
+assert hechos == ["página", "servidor parado", "cerrada"], hechos; print("Dock de macOS correcto"); print("TODO BIEN")

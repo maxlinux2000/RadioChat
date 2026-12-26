@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RadioChat</title>
+<link rel="icon" type="image/svg+xml" href="/web/icono.svg">
+<script src="/web/tema.js"></script><script src="/web/textos.js"></script><script src="/web/idioma.js"></script>
+<style>
+:root{--fondo:#efeae1;--hilo:#d1c8ba;--panel:#fff;--linea:#ddd5c8;--tinta:#1f1d19;--suave:#635d53;--acento:#126a63;--sobre:#fff;--mio:#d3ece3;--otro:#fff;--sel:#e9f0ea;--aviso:#a83a17;--tx:#c2410c;--ok:#1b7f4d;--lejos:#6a3fa0;--dibujo:url(/web/claro.webp);--mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;color-scheme:light}
+:root[data-tema=oscuro]{--fondo:#1a2025;--hilo:#242c32;--panel:#232b31;--linea:#3a4650;--tinta:#e7ecef;--suave:#a3b0b8;--acento:#4fb8ab;--sobre:#06201d;--mio:#1b4540;--otro:#313c44;--sel:#2f3b43;--aviso:#ff9a76;--tx:#ff8a4c;--ok:#5fcf96;--lejos:#c3a5f0;--dibujo:url(/web/oscuro.webp);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--fondo);display:grid;grid-template-columns:clamp(250px,32%,330px) minmax(0,1fr);height:100dvh;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:8px;padding:7px 11px}
+button:hover{background:var(--sel)}:focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+.fuerte{background:var(--acento);color:var(--sobre);font-weight:600}.fuerte:hover{background:var(--acento);filter:brightness(1.08)}.fuerte:disabled{opacity:.45;cursor:default}
+input.ind{text-transform:uppercase}input.ind::placeholder{opacity:.6}.ind{font-family:var(--mono);font-weight:600;letter-spacing:-.01em}
+aside{position:relative;background:var(--panel);border-right:1px solid var(--linea);display:flex;flex-direction:column;min-height:0}
+.yo{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px 8px}
+.redes{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:3px;margin:4px 12px 10px;padding:3px;border-radius:10px;background:var(--fondo)}.redes button{padding:5px 6px;font-size:14px;color:var(--suave)}.redes [aria-checked=true]{background:var(--panel);color:var(--tinta);font-weight:600;box-shadow:0 1px 2px #0002}
+#pista{margin:0 12px 10px;font-size:13px;color:var(--suave)}#pista button,#otrared button{color:var(--acento);padding:0 2px;text-decoration:underline;font-size:inherit}
+#otrared{background:var(--sel);font-size:14px;padding:7px 16px;border-bottom:1px solid var(--linea)}.tag{font:600 10.5px var(--mono);color:var(--suave);border:1px solid var(--linea);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
+.busca{padding:4px 12px 10px}.busca input{width:100%;border:1px solid transparent;background:var(--fondo);border-radius:9px;padding:8px 12px}
+#lista{flex:1;overflow:auto;min-height:0;padding:0 6px}
+.fila{display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:10px}
+.fila[aria-current=true]{background:var(--sel)}
+.avatar{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 14px var(--mono)}
+.fila p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fila .previo{color:var(--suave);font-size:14px}
+.der{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--suave);align-self:start;padding-top:3px}
+.globo{background:var(--acento);color:var(--sobre);border-radius:10px;min-width:20px;padding:1px 6px;text-align:center;font-weight:600}
+.titulo{font-size:12px;color:var(--suave);padding:12px 8px 4px}
+.radio{border-top:1px solid var(--linea);padding:8px 12px 12px}
+.radio>div button{white-space:nowrap}.radio>div{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.canal{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}.canal::before{flex:none;content:"";width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.canal.ocupado::before{background:#d9a21b}.canal.tx{color:var(--tx);font-weight:600}.canal.tx::before{background:var(--tx)}.canal.corte::before{background:var(--suave)}#canales{display:grid;gap:2px}#canales b{font-weight:600}
+#puente{display:flex;align-items:center;gap:10px;width:100%;padding:7px 4px;margin-bottom:6px;font-size:14px;text-align:left;line-height:1.25}#puente i{flex:none;position:relative;width:34px;height:20px;border-radius:10px;background:var(--suave);transition:background .15s}#puente i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--panel);transition:left .15s}#puente[aria-checked=true] i{background:var(--acento)}#puente[aria-checked=true] i::after{left:17px}@media(prefers-reduced-motion:reduce){#puente i,#puente i::after{transition:none}}
+#cascada{display:block;width:100%;height:64px;border-radius:6px;background:#07100f;image-rendering:auto}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+main header{background:var(--panel);border-bottom:1px solid var(--linea);padding:9px 16px;display:flex;gap:10px;align-items:center;min-height:59px}
+main header p{margin:0;font-size:13px;color:var(--suave)}#volver{display:none}
+#avisos{background:var(--panel);color:var(--aviso);padding:8px 16px;border-bottom:1px solid var(--linea);font-size:14px}
+#hilo{background:var(--hilo) var(--papel,var(--dibujo)) center/cover no-repeat;flex:1;overflow:auto;padding:16px max(16px,calc(50% - 370px));display:flex;flex-direction:column;gap:3px}
+#hilo::before{content:"";margin-top:auto}
+.dia{align-self:center;font-size:12px;color:var(--suave);background:var(--otro);border-radius:10px;padding:2px 10px;margin:10px 0 6px}
+.msj{max-width:min(480px,82%);background:var(--otro);border-radius:14px;padding:7px 11px 5px;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.msj.mio{align-self:flex-end;background:var(--mio)}.msj.cambio{margin-top:7px}
+.msj .autor{display:block;font-size:13px}.msj small{display:block;text-align:right;font-size:11.5px;color:var(--suave);white-space:normal;margin-top:1px}
+.msj.pte small{margin:0}.msj .mal{color:var(--aviso)}.msj small button{padding:0 4px;text-decoration:underline;color:var(--aviso)}
+#hilo .vacio{background:var(--panel);border-radius:14px;padding:12px 18px}.vacio{margin:auto;text-align:center;color:var(--suave);max-width:36ch;padding:20px}
+form.escribe{background:var(--panel);border-top:1px solid var(--linea);padding:10px max(16px,calc(50% - 370px)) 12px}
+.caja{display:flex;gap:8px;align-items:flex-end}.caja textarea{flex:1;resize:none;height:42px;max-height:110px;border:1px solid var(--linea);background:var(--fondo);border-radius:12px;padding:9px 13px}
+.caja .fuerte{height:42px;padding:0 18px;border-radius:12px}
+.pie>:first-child{overflow-wrap:anywhere}.pie{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--suave);margin-top:5px;font-variant-numeric:tabular-nums}
+.temas{margin:4px 0 14px}.papeles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}.papeles button{padding:0 0 5px;border:1px solid var(--linea);overflow:hidden;font-size:13px}.papeles i{display:block;height:58px;margin-bottom:5px;background:var(--hilo) center/cover no-repeat}.papeles [data-papel=radio] i{background-image:var(--dibujo);background-size:260%}.papeles [data-papel=propio] i{background-image:var(--propio,none)}.papeles [aria-checked=true]{border-color:var(--acento);box-shadow:0 0 0 1px var(--acento);font-weight:600}
+.menu{padding:7px 9px;line-height:0}.menu svg{width:20px;height:20px}
+#panel{position:absolute;inset:0;background:var(--panel);z-index:5;display:flex;flex-direction:column}
+#panel>.yo{border-bottom:1px solid var(--linea);padding:10px 8px 10px 14px}#panel h1{font-size:17px;margin:0}
+#cfg{flex:1;min-height:0;display:flex;flex-direction:column}.campos{flex:1;overflow:auto;padding:4px 14px 14px}
+#panel h2{font-size:15px;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--linea)}#panel h2:first-child{border:0;padding:0;margin-top:12px}
+.si{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}.si input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acento)}.si span{margin:0}.si em{grid-column:2;margin:0}
+.linea{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.linea button,.linea a{border:1px solid var(--linea);border-radius:8px;padding:7px 11px;font-size:14px;color:inherit;text-decoration:none}
+.vu{height:8px;border-radius:4px;background:var(--fondo);overflow:hidden;margin:4px 0}.vu i{display:block;height:100%;width:0;background:var(--ok)}.vu.alto i{background:var(--aviso)}
+.nota{font-size:13px;color:var(--suave);margin:0 0 12px}
+.preg{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}.preg button{font-size:13px;padding:5px 8px;color:var(--acento)}
+label{display:block;margin-bottom:12px;font-size:14px}label>span{display:block;margin-bottom:3px;font-weight:600}label em{font-style:normal;color:var(--suave);font-size:13px;display:block;margin-top:3px}
+#panel input:not([type=checkbox]),#panel select{width:100%;padding:8px 10px;border:1px solid var(--linea);background:var(--fondo);border-radius:8px}#panel input[type=range]{padding:0;accent-color:var(--acento)}
+details{border:1px solid var(--linea);border-radius:10px;padding:0 12px;margin-bottom:10px}summary{cursor:pointer;font-weight:600;padding:10px 0;font-size:14px}details>.nota{margin-top:-4px}
+#rvia{margin:0 0 8px}#rvia select{max-width:100%;padding:5px 8px;border:1px solid var(--linea);border-radius:8px;background:var(--fondo);font-size:13.5px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fin{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--linea);flex-wrap:wrap}#cfgmal{color:var(--aviso);margin:0;font-size:14px;flex-basis:100%}
+@media(max-width:620px){body{grid-template-columns:minmax(0,1fr)}main{display:none}body.chat main{display:flex}body.chat aside{display:none}#volver{display:block}}
+#mapa{position:fixed;inset:0;z-index:20;background:var(--fondo);overflow:hidden}#mapa canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}#mapa canvas:active{cursor:grabbing}
+#mapa button{background:var(--panel);border:1px solid var(--linea);font-size:14px}#mapa button:hover{background:var(--sel)}#mapa .fuerte,#mapa .fuerte:hover{background:var(--acento);color:var(--sobre)}#mapa [aria-pressed=true]{background:var(--sel);font-weight:600}
+.m-sup{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}.m-sup>*{pointer-events:auto}.m-bt{align-self:flex-start;white-space:nowrap;font-weight:600}
+.m-bus{width:min(320px,100%);min-width:0}.m-bus input{width:100%;padding:8px 12px;border:1px solid var(--linea);border-radius:9px;background:var(--panel)}.m-bus>div{background:var(--panel);border:1px solid var(--linea);border-radius:9px;margin-top:4px;overflow:hidden}.m-bus>div p{margin:0;padding:8px 12px;color:var(--suave)}
+#mapa .m-bus button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-radius:0}.m-bus button span{color:var(--suave);font-family:var(--mono);font-size:13px}
+.m-izq{position:absolute;left:12px;top:64px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.m-izq button:nth-child(-n+2){width:40px;height:40px;font-size:20px!important;padding:0;font-weight:600}
+.m-ficha{position:absolute;right:12px;bottom:40px;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:12px 16px;width:min(300px,calc(100% - 24px))}.m-ficha p{margin:0 0 3px}.m-ficha .m-g{font-size:20px}.m-b{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.m-pie{position:absolute;left:0;right:0;bottom:0;display:flex;gap:16px;padding:4px 12px;font-size:12px;background:color-mix(in srgb,var(--panel) 86%,transparent);color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}.m-pie span:last-child{margin-left:auto}.m-pie span:first-child{font-family:var(--mono);color:var(--tinta);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nt{font:400 13px system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;color:var(--suave);margin-left:7px}
+.m-ley{position:absolute;left:12px;bottom:36px;background:var(--panel);border:1px solid var(--linea);border-radius:9px;padding:7px 11px;font-size:13px}.m-ley p{margin:0;display:flex;align-items:center;gap:8px}.m-ley svg{width:26px;height:14px;flex:none}
+#agenda{position:fixed;inset:0 0 0 clamp(250px,32%,330px);z-index:4;background:var(--fondo);display:flex;flex-direction:column}#agenda header{background:var(--panel);border-bottom:1px solid var(--linea);padding:9px 16px;display:flex;align-items:center;gap:4px;min-height:59px}#agenda header>div{margin-right:auto;min-width:0}#agenda h1{font-size:17px;margin:0}#agenda header p{margin:0;font-size:13px;color:var(--suave)}
+.a-bus,.a-lista{padding:14px max(16px,calc(50% - 370px)) 0}.a-bus{display:flex;gap:8px}.a-bus input{flex:1;min-width:0;border:1px solid var(--linea);background:var(--panel);border-radius:9px;padding:8px 12px}.a-bus button{white-space:nowrap}
+.a-lista{flex:1;min-height:0;overflow:auto;padding-top:0;padding-bottom:16px}.a-lista h2{font-size:14px;margin:18px 0 8px}.a-grupo{background:var(--panel);border-radius:12px;padding:4px 6px;margin-bottom:10px}
+.a-fila{display:flex;align-items:center;gap:2px;padding:5px 4px 7px 6px}.a-datos{flex:1;min-width:0}.a-nom{display:flex;align-items:center;gap:6px;min-width:0}.a-nom button{padding:2px 4px}.a-nota{flex:1;min-width:0;border:1px solid transparent;border-radius:6px;background:none;padding:2px 6px;text-overflow:ellipsis}.a-nota:hover{border-color:var(--linea)}.a-nota:focus{background:var(--fondo);border-color:var(--linea)}.a-nota::placeholder{color:var(--suave);opacity:.8}
+.a-datos p{margin:0 0 0 4px;font-size:13px;color:var(--suave);font-variant-numeric:tabular-nums}.a-ac{font-size:13px;padding:5px 8px;color:var(--acento)}.a-hijas{margin:0 0 6px 18px;padding-left:10px;border-left:2px dashed var(--lejos)}.a-por{margin:0;padding:2px 10px;font-size:13px;color:var(--lejos)}.a-hijas .a-nom button{color:var(--lejos)}.a-hijas .a-rep .a-nom button{color:inherit}.a-sin .a-nom button{color:var(--suave)}
+.a-pie{margin:0;padding:8px 16px;text-align:center;font-size:12.5px;color:var(--suave)}@media(max-width:620px){#agenda{left:0}.a-hijas{margin-left:8px}}
+.cerrado{position:fixed;inset:0;z-index:50;display:grid;background:var(--fondo)}
+.m-esp{position:absolute;top:45%;left:0;right:0;text-align:center;pointer-events:none}
+</style></head><body>
+<aside aria-label="Conversaciones">
+ <div class="yo"><button class="menu" id="ajustes" aria-label="Panel de control" title="Panel de control"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button><span class="ind" id="yo" style="margin-right:auto;padding-left:6px">RadioChat</span><button id="ver-agenda">Agenda</button><button id="ver-mapa">Mapa</button></div>
+ <div class="redes" id="redes" role="radiogroup" aria-label="Modo"></div>
+ <p id="pista" hidden></p>
+ <div class="busca"><input id="busca" type="search" placeholder="Buscar o escribir una estación" aria-label="Buscar o escribir una estación" autocomplete="off" spellcheck="false"></div>
+ <div id="lista"></div>
+ <div class="radio"><button id="puente" role="switch" aria-checked="false" hidden><i></i><span></span></button><div><div id="canales" role="status"><span class="canal corte">Conectando</span></div><button id="parar" hidden style="color:var(--tx);font-weight:600">Parar</button><button id="anuncio" title="Transmite tu nombre, tu zona y a quién oyes">Anunciarme</button></div>
+ <canvas id="cascada" width="222" height="64" aria-label="Cascada de audio de 200 a 2800 hercios"></canvas></div>
+<div id="panel" hidden role="dialog" aria-label="Panel de control"><div class="yo"><h1>Panel de control</h1><button type="button" id="cierra">Cerrar</button></div>
+ <form id="cfg" novalidate><div class="campos">
+ <h2>Mi estación</h2>
+ <label><span>Nombre de la estación</span><input name="indicativo" class="ind" maxlength="9" placeholder="30XYZ123" autocomplete="off" spellcheck="false"></label>
+ <label><span>Zona (localizador)</span><input name="localizador" class="ind" maxlength="6" placeholder="IN80DK" autocomplete="off" spellcheck="false"><em>Sirve para calcular distancias.</em></label>
+ <div class="linea"><button type="button" id="elige-mapa">Elegir en el mapa</button></div>
+ <label><span>Texto de INFO</span><input name="info" maxlength="100" placeholder="12 W, antena vertical en el tejado"><em>Es lo que se contesta a quien pregunte INFO?</em></label>
+ <label><span>Grupos</span><input name="grupos" maxlength="100" placeholder="@MADRID @SIERRA" autocomplete="off" spellcheck="false" style="text-transform:uppercase"><em>Recibirás lo que se envíe a estos grupos, además de lo tuyo.</em></label>
+ <h2>Aspecto</h2>
+ <label><span>Idioma</span><select id="idioma"></select></label>
+ <span id="et-tema" style="font-weight:600;font-size:14px">Tema</span><div class="redes temas" id="temas" role="radiogroup" aria-labelledby="et-tema"><button type="button" role="radio" data-tm="auto" title="Sigue al sistema">Automático</button><button type="button" role="radio" data-tm="claro">Claro</button><button type="button" role="radio" data-tm="oscuro">Oscuro</button></div>
+ <span id="et-papel" style="font-weight:600;font-size:14px">Fondo de las conversaciones</span><div class="papeles" id="papeles" role="radiogroup" aria-labelledby="et-papel"><button type="button" role="radio" data-papel="radio"><i></i>RadioChat</button><button type="button" role="radio" data-papel="propio"><i></i>Mi imagen</button><button type="button" role="radio" data-papel="liso"><i></i>Liso</button></div>
+ <input type="file" id="papel-f" accept="image/*" hidden><div class="linea"><button type="button" id="papel-b">Elegir una imagen</button></div>
+ <p class="nota">Se aplica al momento. Tu imagen se queda en el equipo de RadioChat.</p>
+ <div id="solo-radio"><h2>Interfaz digital</h2>
+ <label><span>Audio desde la emisora</span><select name="audio_e"></select></label>
+ <div style="margin:-4px 0 12px"><div class="vu" data-vu="0"><i></i></div><p class="nota" data-vut="0">Nivel de entrada</p></div>
+ <label><span>Audio hacia la emisora</span><select name="audio_s"></select></label>
+ <label><span>Nivel de transmisión</span><input type="range" name="nivel" min="1" max="100"><em>Súbelo hasta que el ALC empiece a moverse y bájalo un poco.</em></label>
+ <label><span>Pasar a transmitir (PTT)</span><select name="ptt"><option value="vox">VOX: por el propio audio</option><option value="serie">Puerto serie (USB)</option><option value="rigctld">Hamlib (rigctld)</option></select></label>
+ <label data-ptt="serie"><span>Puerto</span><select name="ptt_puerto"></select></label>
+ <label data-ptt="serie"><span>Línea</span><select name="ptt_linea"><option value="rts">RTS</option><option value="dtr">DTR</option><option value="ambas">RTS y DTR a la vez</option></select><em>EasyDigi y parecidas suelen usar RTS. Si no transmite, prueba las otras.</em></label>
+ <label data-ptt="rigctld"><span>Dirección de rigctld</span><input name="rigctld"></label>
+ <label><span>Tono previo (ms)</span><input type="number" name="previo_ms" min="0" max="2000" step="50"><em>Con VOX, súbelo si se pierde el principio: 600 va bien en muchos walkies.</em></label>
+ <div class="linea"><button type="button" id="busca-d">Buscar de nuevo</button><button type="button" data-prueba="ptt" data-radio="0">Probar solo el PTT</button><button type="button" data-prueba="tono" data-radio="0">Transmitir 2 s de tono</button></div>
+ <p class="nota">La prueba usa los ajustes ya guardados.</p></div>
+ <h2>Segunda radio</h2>
+ <label class="si"><input type="checkbox" name="radio2.activa" value="1"><span>Usar dos radios a la vez</span><em>Por ejemplo, la CB y un walkie PMR. Cada una con su tarjeta de audio.</em></label>
+ <div id="r2"><label><span>Modo de la segunda radio</span><select name="radio2.red"></select></label>
+ <label class="si"><input type="checkbox" name="puente" value="1"><span>Puente entre las dos radios</span><em>Lo que llega por una sale solo por la otra: lo escrito para todos, para tus grupos o para alguien que solo se oye allí. También se cambia bajo la lista de conversaciones.</em></label>
+ <div id="r2-hw"></div></div>
+ <h2>Modos</h2><div id="modos"></div>
+ <h2>Red y respuestas automáticas</h2>
+ <label class="si"><input type="checkbox" name="contesta" value="1"><span>Contestar solo</span><em>Responde a INFO?, SNR?, HEARING? y demás consultas.</em></label>
+ <label class="si"><input type="checkbox" name="reenvio" value="1"><span>Reenviar mensajes de otros</span><em>Los guarda y los pasa a quien no se oye directamente.</em></label>
+ <label><span>Anunciarme cada (minutos)</span><input type="number" name="anuncio_min" min="0" max="240"><em>0 = nunca. Mínimo 5. Transmite solo, sin que toques nada.</em></label>
+ <label><span>Guardar mensajes sin entregar (horas)</span><input type="number" name="caduca_h" min="1" max="168"></label>
+ <div id="solo-dev"><h2>Modo desarrollador</h2><p class="nota">Abre varias sesiones de RadioChat que hablan entre ellas sin emisora. No afecta a tu estación.</p>
+ <div class="linea"><a href="/dev/" target="_blank" rel="noopener">Abrir laboratorio</a></div></div>
+ <div id="solo-prog"><h2>Programa</h2><p class="nota" id="version"></p><div class="linea"><button type="button" id="salir">Salir de RadioChat</button></div></div>
+ </div><div class="fin"><p id="cfgmal" role="alert" hidden></p><button class="fuerte">Guardar</button></div></form></div>
+</aside>
+<main><header id="cab" hidden><button id="volver" aria-label="Volver a las conversaciones">←</button><div class="avatar" id="cav" style="width:40px;height:40px"></div><div><span class="ind" id="cnom"></span><p id="cdet"></p></div><div class="preg" id="preg"></div></header>
+ <div id="otrared" hidden></div><div id="avisos" role="alert" hidden></div><div id="hilo"><p class="vacio">Elige una conversación o escribe el nombre de una estación para empezar.</p></div>
+ <form class="escribe" id="escribe" hidden><div id="rvia" hidden><select id="via" aria-label="Cómo enviarlo"></select></div><div class="caja"><textarea id="texto" maxlength="128" placeholder="Mensaje" aria-label="Mensaje"></textarea><button class="fuerte" id="enviar" disabled>Enviar</button></div>
+ <div class="pie"><span id="aire">En abierto: cualquiera en la frecuencia puede leerlo</span><span id="cuenta">0/128</span></div></form>
+</main>
+<script src="/web/mapa.js"></script><script src="/web/agenda.js"></script>
+<script>
+Idioma.html(document.body);
+const $=i=>document.getElementById(i),TODOS="TODOS";
+const S={cfg:{},ms:new Map(),ct:new Map(),modos:[],red:"",otro:null,ws:null,ok:false,borrador:{},extra:new Set(),err:""};
+const reInd={test:c=>/^@[A-Z0-9][A-Z0-9\/]{1,9}$/.test(c)||(c.includes("/")?c.length<=8&&/^[A-Z0-9]+\/[A-Z0-9]+$/.test(c):/^[A-Z0-9]{3,9}$/.test(c))&&/[A-Z]/.test(c)&&/[0-9]/.test(c)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const manda=o=>{if(S.ok){S.ws.send(JSON.stringify(o));return true}return false};
+const nombre=i=>i===TODOS?_("Todos"):i;
+function avatar(e,i){let h=7;for(const c of i)h=(h*31+c.charCodeAt(0))>>>0;h=h*137%360;e.style.background=i===TODOS?"#126a63":`hsl(${h} 42% 40%)`;e.textContent=i===TODOS?"CQ":i.startsWith("@")?i.slice(0,3):i.split("/")[0].slice(-3)}
+const hora=t=>new Date(t*1000).toLocaleTimeString(Idioma.loc,{hour:"2-digit",minute:"2-digit"});
+const dia=t=>{const d=new Date(t*1000),h=new Date(),a=new Date();a.setDate(a.getDate()-1);return d.toDateString()===h.toDateString()?_("Hoy"):d.toDateString()===a.toDateString()?_("Ayer"):d.toLocaleDateString(Idioma.loc,{day:"numeric",month:"long"})};
+const cuando=t=>dia(t)===_("Hoy")?hora(t):new Date(t*1000).toLocaleDateString(Idioma.loc,{day:"numeric",month:"short"});
+const hace=t=>{const s=Date.now()/1000-t;return s<60?_("ahora mismo"):s<3600?_("hace {n} min",{n:Math.floor(s/60)}):s<86400?_("hace {n} h",{n:Math.floor(s/3600)}):_("el {fecha}",{fecha:cuando(t)})};
+const vaga=c=>c.localizador.length<6&&c.km<200;
+const km=c=>c&&c.km!=null?(vaga(c)?_("zona {z}",{z:c.localizador}):c.km<5?_("a menos de 5 km"):_("a unos {n} km",{n:c.km})):"";
+const db=n=>(n>0?"+":"")+n;
+const grupo=i=>i.startsWith("@"),RED=c=>S.modos.find(m=>m.clave===c)?.nombre||c;
+const lejana=c=>!c.directa&&c.vias.length>0;
+const como=c=>!c?"":lejana(c)?_("por {e}",{e:c.via||c.vias[0][0]}):c.oido?_("oído {cuando}",{cuando:hace(c.oido)}):"";
+const orden=(a,b)=>b.t-a.t||a.i.localeCompare(b.i);
+function conversas(){const r=new Map([[TODOS,{i:TODOS,t:0,n:0}],...(S.cfg.grupos||"").split(" ").filter(Boolean).map(g=>[g,{i:g,t:0,n:0}])]);
+ for(const m of S.ms.values()){const c=r.get(m.otro)||{i:m.otro,t:0,n:0};c.u=m;c.t=m.hora;if(!m.mio&&!m.leido)c.n++;r.set(m.otro,c)}
+ for(const i of S.extra)if(!r.has(i))r.set(i,{i,t:Date.now()/1000,n:0});return r}
+function fila(c){const b=el("button","fila"),a=el("div","avatar"),d=el("div"),x=S.ct.get(c.i),r=el("div","der");avatar(a,c.i);b.dataset.i=c.i;
+ b.setAttribute("aria-current",c.i===S.otro);d.append(el("p",c.i===TODOS?"":"ind",nombre(c.i)));if(x&&x.red!==S.red)d.firstChild.append(el("span","tag",RED(x.red)));if(c.i===TODOS)d.firstChild.style.fontWeight=600;if(x&&x.nota)d.firstChild.append(el("span","nt",x.nota));
+ let p=c.nuevo?_("Empezar conversación"):c.u?(c.u.mio?_("Tú:")+" ":c.i===TODOS||grupo(c.i)?c.u.autor+": ":"")+c.u.texto:c.i===TODOS?_("Mensajes para quien esté a la escucha"):grupo(c.i)?_("Mensajes para el grupo"):x?[km(x),como(x)].filter(Boolean).join(", "):_("Sin mensajes");
+ d.append(el("p","previo",p));if(c.u)r.append(el("span","",cuando(c.u.hora)));if(c.n)r.append(el("span","globo",c.n));b.append(a,d,r);return b}
+function pintaLista(){const f=$("busca").value.trim().toUpperCase(),l=$("lista"),v=conversas(),arriba=l.scrollTop,foco=document.activeElement?.dataset?.i;l.textContent="";
+ const pasa=i=>!f||i.includes(f)||(S.ct.get(i)?.nota||"").toUpperCase().includes(f)||[...S.ms.values()].some(m=>m.otro===i&&m.texto.toUpperCase().includes(f));
+ const cs=[...v.values()].filter(c=>pasa(c.i)).sort(orden);
+ if(f&&reInd.test(f)&&f!==S.cfg.indicativo&&!v.has(f)&&!S.ct.has(f))l.append(fila({i:f,nuevo:1,n:0}));
+ cs.forEach(c=>l.append(fila(c)));
+ const sin=[...S.ct.values()].filter(c=>!v.has(c.indicativo)&&pasa(c.indicativo)).sort((a,b)=>(b.oido||0)-(a.oido||0));
+ for(const[t,g]of[[_("Estaciones oídas"),sin.filter(c=>c.oido&&!lejana(c))],[_("A través de otras"),sin.filter(lejana)]])if(g.length){l.append(el("div","titulo",t));g.forEach(c=>l.append(fila({i:c.indicativo,n:0})))}
+ if(!l.children.length)l.append(el("p","vacio",_("Nada coincide. Escribe el nombre completo de una estación para empezar una conversación.")));
+ l.scrollTop=arriba;if(foco)[...l.querySelectorAll(".fila")].find(b=>b.dataset.i===foco)?.focus()}
+function pintaCab(){if(!S.otro)return;const c=S.ct.get(S.otro);$("cab").hidden=false;avatar($("cav"),S.otro);$("cnom").textContent=nombre(S.otro);if(c?.nota)$("cnom").append(el("span","nt",c.nota));
+ $("cdet").textContent=S.otro===TODOS?_("Lo recibe quien esté a la escucha, sin confirmación"):grupo(S.otro)?_("Lo reciben las estaciones apuntadas a este grupo, sin confirmación"):c?[km(c),c.via?(c.saltos===1?_("llega por {e}, 1 intermediario",{e:c.via}):_("llega por {e}, {n} intermediarios",{e:c.via,n:c.saltos})):lejana(c)?_("la oye {e}",{e:c.vias.map(v=>v[0]).join(", ")}):como(c),!lejana(c)&&c.snr!=null?_("señal {n} dB",{n:db(c.snr)}):"",c.me_oye!=null?_("te recibe a {n} dB",{n:db(c.me_oye)}):"",!c.via&&Math.abs(c.desvio||0)>=60?_("desajuste {n} Hz",{n:db(c.desvio)}):""].filter(Boolean).join(" · "):_("Aún no se le ha oído");const pr=S.modos.find(m=>m.clave===S.red)?.preguntas||[];$("preg").replaceChildren(...(S.otro===TODOS||grupo(S.otro)?[]:pr).map(([q,t])=>{const b=el("button","",q);b.dataset.q=q;b.title=t;return b}));const o=$("otrared"),x=c&&!c.via&&c.oido&&c.red!==S.red;o.hidden=!x;if(x)frase(o,_("{e} usa {otro}: en {este} no te leerá.",{e:S.otro,otro:RED(c.red),este:RED(S.red)}),c.red)}
+function pintaHilo(){if(!S.otro)return;const h=$("hilo"),abajo=h.scrollHeight-h.scrollTop-h.clientHeight<80;h.textContent="";let d="",au="";
+ const ms=[...S.ms.values()].filter(m=>m.otro===S.otro);
+ for(const m of ms){if(dia(m.hora)!==d){d=dia(m.hora);h.append(el("div","dia",d));au=""}
+  const b=el("div","msj"+(m.mio?" mio":"")+(m.puente?" pte":"")+(m.autor!==au?" cambio":""));if((S.otro===TODOS||grupo(S.otro))&&!m.mio&&m.autor!==au)b.append(el("span","ind autor",m.autor));au=m.autor;if(m.puente&&(S.otro===TODOS||grupo(S.otro)))b.title=m.texto;else b.append(document.createTextNode(m.texto));
+  const s=el("small"),mod=S.modos.flatMap(x=>x.velocidades).find(x=>x.clave===m.modo)?.nombre||RED(m.red);
+  const bot=(t,o)=>{const r=el("button","",t);r.onclick=()=>manda({o,n:m.n});s.append(" ",r)};
+  if(m.mio){const e={cola:_("En cola"),enviando:_("Enviando en {modo}…",{modo:mod}),espera:_("En espera de oírlo"),camino:hora(m.hora)+" ✓ "+_("en camino por {e}",{e:m.via}),enviado:hora(m.hora)+" ✓"+(m.via?" "+_("por {e}",{e:m.via}):""),guardado:hora(m.hora)+" ✓ "+_("en el buzón de {e}",{e:m.via}),entregado:hora(m.hora)+" ✓✓",fallo:_("No entregado"),cancelado:_("Cancelado")}[m.estado];
+   s.append(el("span",m.estado==="fallo"?"mal":"",(m.puente?_("Reenviado por {modo}",{modo:RED(m.red)})+" · ":m.auto?_("Automático")+" · ":"")+e));s.title={enviado:_("Transmitido"),entregado:m.via?_("Entregado por {e}",{e:m.via}):_("Entregado"),guardado:_("Esa estación se lo dará cuando el otro se anuncie o pregunte"),espera:_("Se enviará solo cuando se oiga a esa estación o a otra que llegue a ella")}[m.estado]||"";
+   if(["fallo","cancelado"].includes(m.estado))bot(_("Reintentar"),"reintenta");if(m.repite)bot(_("Repetir"),"reintenta");if(m.estado==="espera"){bot(_("Probar ya"),"reintenta");bot(_("Cancelar"),"cancela")}}
+  else{s.textContent=((S.radios||[]).length>1?RED(m.red)+" · ":"")+hora(m.hora)+(m.via?" · "+_("por {e}",{e:m.via}):"");s.title=_("Recibido en {modo}, {n} dB",{modo:mod,n:m.snr})}
+  b.append(s);h.append(b)}
+ if(!ms.length)h.append(el("p","vacio",S.otro===TODOS?_("Saluda a quien esté cerca."):grupo(S.otro)?_("Escribe el primer mensaje para el grupo."):_("Escribe el primer mensaje para {e}.",{e:S.otro})));
+ if(abajo)h.scrollTop=h.scrollHeight}
+function leido(){if(!S.otro||document.hidden)return;let n=0;for(const m of S.ms.values())if(m.otro===S.otro&&!m.mio&&!m.leido){m.leido=1;n++}if(n){manda({o:"leido",otro:S.otro});pintaLista()}titulo()}
+function titulo(){const n=[...S.ms.values()].filter(m=>!m.mio&&!m.leido).length;document.title=(n?`(${n}) `:"")+"RadioChat"+(S.cfg.indicativo?" · "+S.cfg.indicativo:"")}
+function abre(i){Agenda.cierra();if(S.otro)S.borrador[S.otro]=$("texto").value;S.otro=i;if(!S.ct.has(i)&&i!==TODOS)S.extra.add(i);$("busca").value="";$("texto").value=S.borrador[i]||"";$("escribe").hidden=false;document.body.classList.add("chat");
+ $("hilo").textContent="";$("rvia").hidden=true;$("via").replaceChildren();pideVias();pintaCab();pintaHilo();$("hilo").scrollTop=1e9;leido();pintaLista();mide();if(innerWidth>620)$("texto").focus()}
+const pideVias=()=>{if(S.otro)manda({o:"vias",otro:S.otro})};
+let reloj;function mide(){const t=$("texto"),v=t.value.trim();$("cuenta").textContent=`${[...t.value].length}/128`;$("enviar").disabled=!v;t.style.height="42px";t.style.height=Math.min(110,t.scrollHeight+2)+"px";
+ clearTimeout(reloj);if(!v){$("aire").textContent=_("En abierto: cualquiera en la frecuencia puede leerlo");return}reloj=setTimeout(()=>manda({o:"duracion",otro:S.otro,texto:v,via:$("via").value}),200)}
+let quita;function aviso(t){const a=$("avisos");clearTimeout(quita);a.textContent=t||S.err;a.hidden=!a.textContent;if(t)quita=setTimeout(()=>aviso(""),7000)}
+const cx=$("cascada").getContext("2d");function cascada(v){const w=222,i=cx.createImageData(w,1);for(let k=0;k<w;k++){const x=v[k]/255;i.data.set([255*Math.max(0,x*1.7-.7),255*Math.min(1,x*1.15),20+190*x*(1-x)*1.6,255],k*4)}cx.drawImage($("cascada"),0,0,w,63,0,1,w,63);cx.putImageData(i,0,0)}
+function llega(d){switch(d.t){
+ case"inicio":S.cfg=d.cfg;S.modos=d.modos;papel();pintaRedes();red(d.cfg.red);pideVias();S.ms=new Map(d.mensajes.map(m=>[m.n,m]));S.ct=new Map(d.contactos.map(c=>[c.indicativo,c]));mide();Agenda.pinta();$("yo").textContent=d.cfg.indicativo||"RadioChat";$("solo-radio").hidden=$("solo-dev").hidden=$("solo-prog").hidden=d.simulado;$("r2-hw").hidden=d.simulado;pintaPuente();$("version").textContent="RadioChat "+d.version;pintaLista();pintaCab();pintaHilo();leido();titulo();{let p;try{p=sessionStorage.panel;delete sessionStorage.panel}catch{}if((p||!d.cfg.indicativo)&&$("panel").hidden){ajustes();if(p)$("idioma").focus()}}break;
+ case"mensaje":{const nuevo=!S.ms.has(d.m.n);if(S.ms.get(d.m.n)?.leido)d.m.leido=1;S.ms.set(d.m.n,d.m);if(d.m.otro===S.otro){pintaHilo();if(nuevo&&d.m.mio)$("hilo").scrollTop=1e9;leido()}pintaLista();titulo();break}
+ case"contactos":S.ct=new Map(d.v.map(c=>[c.indicativo,c]));Mapa.actualiza(enMapa());Agenda.pinta();pintaLista();pintaCab();pideVias();break;
+ case"vias":if(d.otro===S.otro){const q=$("via").value;$("via").replaceChildren(new Option(_("Enviar directamente"),""),...d.v.map(([a,b])=>new Option(b,a)));if(d.v.some(x=>x[0]===q))$("via").value=q;$("rvia").hidden=!d.v.length}break;
+ case"estado":S.radios=d.radios;S.escribe=d.escribe;S.cfg.puente=d.puente;red(d.red);pista(d);pintaPuente();$("parar").hidden=!d.radios.some(r=>r.canal==="tx"||r.emitiendo);$("anuncio").hidden=!$("parar").hidden;$("canales").replaceChildren(...d.radios.map(r=>{const c=el("span","canal "+(r.error?"corte":r.canal)),t=el("span");if(d.radios.length>1)t.append(el("b","",RED(r.red)),": ");t.append(r.error?_("Sin audio"):{libre:_("Canal libre"),ocupado:_("Canal ocupado"),tx:_("Transmitiendo")}[r.canal]);c.append(t);return c}));if(S.err!==d.error){S.err=d.error;aviso("")}break;
+ case"cascada":if(d.r===(S.escribe||0))cascada(d.v);if(!$("panel").hidden){const a=d.db>-3,vu=document.querySelector(`[data-vu="${d.r}"]`),vut=document.querySelector(`[data-vut="${d.r}"]`);vu.className="vu"+(a?" alto":"");vu.firstChild.style.width=Math.max(0,Math.min(100,(d.db+70)/70*100))+"%";vut.textContent=a?_("{n} dB: demasiado alto, baja el volumen",{n:d.db}):d.db<-65?_("Sin señal: revisa el cable y el dispositivo"):_("{n} dB: correcto",{n:d.db})}break;
+ case"duracion":if(d.texto===$("texto").value.trim()){$("aire").textContent=d.error||(d.s>=90?_("Tardará {t}",{t:`${Math.floor(d.s/60)} min${d.s%60?` ${Math.round(d.s%60)} s`:""}`}):_("Ocupará el canal {n} s",{n:d.s}))+(d.sale&&d.sale!==d.texto?" · "+_("saldrá: {t}",{t:d.sale}):"");$("enviar").disabled=!!d.error}break;
+ case"dispositivos":for(const r of["","radio2."])for(const[n,v]of[[r+"audio_e",d.entrada],[r+"audio_s",d.salida]])opciones(n,[["",_("Predeterminado del sistema")],...v.map(x=>[x,x])]);for(const r of["","radio2."])opciones(r+"ptt_puerto",[["",d.serie.length?_("Elige un puerto"):_("No hay puertos serie")],...d.serie.map(p=>[p.puerto,p.nombre])]);if(d.error)mal(d.error);break;
+ case"fondo":S.cfg.fondo=d.fondo;S.cfg.fondo_v=d.v;papel();break;
+ case"adios":S.adios=1;for(const e of document.body.children)e.inert=true;{const c=el("div","cerrado");c.setAttribute("role","alert");c.append(el("p","vacio",_("RadioChat está cerrado. Ya puedes cerrar esta pestaña.")));document.body.append(c)}break;
+ case"guardado":$("panel").hidden=true;break;
+ case"error":if(!$("panel").hidden)mal(d.texto);else aviso(d.texto)}}
+const valor=n=>n.startsWith("radio2.")?S.cfg.radio2?.[n.slice(7)]:S.cfg[n];
+/* la segunda radio tiene los mismos ajustes que la primera: se copian de ella */
+{const c=$("solo-radio").cloneNode(true);c.removeAttribute("id");c.querySelector("h2").remove();for(const e of c.querySelectorAll("[id]"))e.remove();for(const e of c.querySelectorAll("[name]"))e.name="radio2."+e.name;for(const k of["vu","vut","radio"])for(const e of c.querySelectorAll(`[data-${k}]`))e.dataset[k]=1;$("r2-hw").append(...c.childNodes)}
+function verPtt(){const f=$("cfg");for(const[c,n]of[[$("solo-radio"),"ptt"],[$("r2-hw"),"radio2.ptt"]])c.querySelectorAll("[data-ptt]").forEach(e=>e.hidden=e.dataset.ptt!==f[n].value);$("r2").hidden=!f["radio2.activa"].checked}
+function pintaPuente(){const p=$("puente"),r=S.radios||[];p.hidden=r.length<2;if(p.hidden)return;p.setAttribute("aria-checked",!!S.cfg.puente);p.lastChild.textContent=_("Reenviar entre {a} y {b}",{a:RED(r[0].red),b:RED(r[1].red)})}
+function pintaRedes(){$("redes").replaceChildren(...S.modos.map(m=>{const b=el("button","",m.nombre);b.type="button";b.setAttribute("role","radio");b.dataset.red=m.clave;b.title=m.descripcion;return b}));$("redes").hidden=S.modos.length<2}
+function red(x){const nuevo=x!==S.red;S.red=x;document.querySelectorAll("[data-red]").forEach(b=>b.setAttribute("aria-checked",b.dataset.red===x));if(nuevo&&S.otro){pintaCab();pideVias()}}
+function cambia(x){if(x!==S.red&&manda({o:"red",red:x}))red(x)}
+function frase(e,t,x){e.textContent=t+" ";const b=el("button","",_("Cambiar a {modo}",{modo:RED(x)}));b.onclick=()=>cambia(x);e.append(b)}
+function pista(d){const p=$("pista"),[o,q]=Object.entries(d.ajena)[0]||[];p.hidden=!o&&!d.aviso;if(o)frase(p,_("Aquí se oye {modo}: {e}.",{modo:RED(o),e:q.join(", ")}),o);else p.textContent=d.aviso}
+function campo(m,a){const l=el("label",a.tipo==="si"?"si":""),t=el("span","",a.etiqueta),n=`${m.clave}.${a.clave}`,v=S.cfg.modos[m.clave][a.clave];let i;
+ if(a.tipo==="lista"){i=el("select");i.replaceChildren(...a.opciones.map(([x,y])=>new Option(y,x)));i.value=v}
+ else{i=el("input");if(a.tipo==="si"){i.type="checkbox";i.checked=!!v}else{if(a.tipo==="numero"){i.type="number";i.min=a.minimo;i.max=a.maximo}else i.maxLength=a.maximo;i.value=v}}
+ i.name=n;l.append(...(a.tipo==="si"?[i,t]:[t,i]));if(a.ayuda)l.append(el("em","",a.ayuda));return l}
+function pintaModos(){$("modos").replaceChildren(...S.modos.map(m=>{const d=el("details");d.open=m.clave===S.red;d.append(el("summary","",m.nombre),el("p","nota",m.descripcion+"."),...m.ajustes.map(a=>campo(m,a)));return d}))}
+const enMapa=()=>{const v=[...S.ct.values()],z=v.filter(c=>c.localizador&&Mapa.casilla(c.localizador));return{yo:S.cfg.indicativo,zona:S.cfg.localizador,sinzona:v.filter(c=>!c.localizador&&(c.directa||c.vias.length)).length,
+ estaciones:z.map(c=>({nombre:c.indicativo,nota:c.nota,zona:c.localizador,oido:c.oido,clase:c.directa?"directa":c.vias.length?"indirecta":"sin",vias:c.vias,
+ detalle:[c.directa?_("Directa, oída {cuando}",{cuando:hace(c.oido)})+(c.snr!=null?", "+_("señal {n} dB",{n:db(c.snr)}):""):"",c.vias.length?_(c.directa?"También la alcanza {e}":"Indirecta, por {e}",{e:c.vias.map(([v,n])=>v+(n>1?` (${_("{n} intermediarios",{n})})`:"")).join(", ")}):"",!c.directa&&!c.vias.length?_("Sin conexión ahora"):""].filter(Boolean)}))}};
+function mapa(ver){Mapa.abre({...enMapa(),ver,abre,pon:z=>manda({o:"config",cfg:{localizador:z}})})}
+function agenda(){$("panel").hidden=true;Agenda.abre({estaciones:()=>[...S.ct.values()],manda,abre,mapa,hace,sitio:c=>!c.localizador?_("zona desconocida"):c.km==null||vaga(c)?c.localizador:`${c.localizador}, ${km(c)}`,db,red:RED,varios:S.modos.length>1,valida:x=>reInd.test(x)&&x[0]!=="@"&&x!==S.cfg.indicativo})}
+function papel(){const R=document.documentElement.style,f=S.cfg.fondo,v=S.cfg.fondo_v;
+ if(v)R.setProperty("--propio",`url("${location.pathname}fondo?v=${v}&clave=${encodeURIComponent(clave)}")`);
+ if(f==="radio")R.removeProperty("--papel");else R.setProperty("--papel",f==="propio"?"var(--propio)":"none");
+ document.querySelectorAll("[data-papel]").forEach(b=>b.setAttribute("aria-checked",b.dataset.papel===f));$("papel-b").textContent=v?_("Cambiar mi imagen"):_("Elegir una imagen")}
+function temas(){document.querySelectorAll("[data-tm]").forEach(b=>b.setAttribute("aria-checked",b.dataset.tm===Tema.elegido()))}
+/* La reduce antes de guardarla: ocupa menos y no conserva los datos de la cámara, como el lugar */
+async function subePapel(f){mal("");try{let b;try{b=await createImageBitmap(f)}catch{throw Error(_("No se puede abrir esa imagen. Prueba con JPEG, PNG o WebP"))}
+ const k=Math.min(1,2560/Math.max(b.width,b.height)),c=el("canvas");c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));const x=c.getContext("2d");x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--hilo");x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+ const j=await new Promise(r=>c.toBlob(r,"image/jpeg",.86)),r=await fetch(`${location.pathname}fondo?idioma=${Idioma.es()}&clave=${encodeURIComponent(clave)}`,{method:"POST",body:j}).catch(()=>null);
+ if(!r)throw Error(_("Sin conexión con el programa"));if(!r.ok)throw Error(r.status===400?await r.text():_("No se pudo guardar la imagen"))}catch(e){mal(e.message)}}
+const mal=t=>{$("cfgmal").textContent=t;$("cfgmal").hidden=!t};
+function opciones(n,v){const s=$("cfg")[n],q=s.options.length?s.value:valor(n)??"";if(q&&!v.some(x=>x[0]===q))v.push([q,_("{q} (no conectado)",{q})]);s.replaceChildren(...v.map(([a,b])=>new Option(b,a)));s.value=q}
+const HW=["","radio2."].flatMap(r=>["audio_e","audio_s","ptt_puerto"].map(n=>r+n));
+function ajustes(){const f=$("cfg");mal("");for(const n of HW)f[n].replaceChildren();f["radio2.red"].replaceChildren(...S.modos.map(m=>new Option(m.nombre,m.clave)));pintaModos();
+ for(const e of f.elements)if(e.name&&valor(e.name)!==undefined){if(e.type==="checkbox")e.checked=!!valor(e.name);else e.value=valor(e.name)??""}verPtt();$("cierra").hidden=!S.cfg.indicativo;if(!$("solo-radio").hidden)manda({o:"dispositivos"});$("panel").hidden=false;f.indicativo.focus()}
+let clave="";try{clave=sessionStorage.clave||""}catch{}
+function conecta(){const w=S.ws=new WebSocket(`${location.protocol==="https:"?"wss":"ws"}://${location.host}${location.pathname}ws?idioma=${Idioma.es()}&clave=${encodeURIComponent(clave)}`);
+ w.onopen=()=>S.ok=true;w.onmessage=e=>llega(JSON.parse(e.data));
+ w.onclose=e=>{S.ok=false;const canal=t=>$("canales").replaceChildren(el("span","canal corte",t));canal(_("Sin conexión"));if(S.adios)return;if(e.code===4004){canal(_("Sesión cerrada"));setTimeout(conecta,2500);return}if(e.code===4001){clave=prompt(_("Contraseña de RadioChat"))||"";try{sessionStorage.clave=clave}catch{}}setTimeout(conecta,1500)}}
+$("lista").onclick=e=>{const b=e.target.closest(".fila");if(b)abre(b.dataset.i)};$("busca").oninput=pintaLista;
+$("busca").onkeydown=e=>{if(e.key==="Enter")$("lista").querySelector(".fila")?.click()};
+$("texto").oninput=mide;$("texto").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("escribe").requestSubmit()}};
+$("escribe").onsubmit=e=>{e.preventDefault();const t=$("texto").value.trim();if(!t||$("enviar").disabled)return;if(!manda({o:"manda",otro:S.otro,texto:t,via:$("via").value}))return aviso(_("Sin conexión con el programa. El mensaje sigue en el cuadro."));$("texto").value="";$("via").value="";S.borrador[S.otro]="";mide()};
+$("temas").onclick=e=>{const t=e.target.dataset.tm;if(t)Tema.elige(t)};addEventListener("tema",temas);temas();
+$("papeles").onclick=e=>{const p=e.target.closest("button")?.dataset.papel;if(p==="propio"&&!S.cfg.fondo_v)$("papel-f").click();else if(p)manda({o:"fondo",fondo:p})};$("papel-b").onclick=()=>$("papel-f").click();$("papel-f").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)subePapel(f)};
+$("idioma").replaceChildren(...Idioma.nombres.map(([a,b])=>new Option(b,a)));$("idioma").value=Idioma.es();$("idioma").onchange=e=>{try{sessionStorage.panel=1}catch{}Idioma.elige(e.target.value)};
+$("salir").onclick=()=>{if(confirm(_("¿Cerrar RadioChat? Dejará de recibir y de reenviar mensajes.")))manda({o:"salir"})};
+$("volver").onclick=()=>{S.borrador[S.otro]=$("texto").value;S.otro=null;document.body.classList.remove("chat");pintaLista()};
+$("ver-mapa").onclick=()=>mapa();$("ver-agenda").onclick=agenda;$("elige-mapa").onclick=()=>{const f=$("cfg").localizador,g=f.value.trim().toUpperCase();Mapa.abre({...enMapa(),...(Mapa.casilla(g)?{zona:g}:{}),abre,elige:z=>{f.value=z}})};
+$("anuncio").onclick=()=>manda({o:"anuncio"});$("ajustes").onclick=ajustes;$("parar").onclick=()=>manda({o:"calla"});$("redes").onclick=e=>{const x=e.target.dataset.red;if(x)cambia(x)};$("cierra").onclick=()=>$("panel").hidden=true;$("busca-d").onclick=()=>manda({o:"dispositivos",busca:1});for(const b of document.querySelectorAll("[data-prueba]"))b.onclick=()=>{mal("");if(+b.dataset.radio&&(S.radios||[]).length<2)return mal(_("Primero guarda los ajustes de la segunda radio"));manda({o:"prueba",que:b.dataset.prueba,radio:+b.dataset.radio})};$("puente").onclick=()=>manda({o:"puente",si:!S.cfg.puente});$("via").onchange=mide;$("preg").onclick=e=>{const q=e.target.dataset.q;if(q)manda({o:"manda",otro:S.otro,texto:q})};$("cfg").onchange=verPtt;
+$("panel").onkeydown=e=>{if(e.key==="Escape"&&S.cfg.indicativo){$("panel").hidden=true;$("ajustes").focus()}};
+$("cfg").oninput=()=>mal("");
+$("cfg").onsubmit=e=>{e.preventDefault();mal("");const f=e.target,c=Object.fromEntries(new FormData(f));for(const e of f.elements)if(e.name&&e.type==="checkbox")c[e.name]=+e.checked;for(const n of HW)if(!f[n].options.length)delete c[n];if(!manda({o:"config",cfg:c}))mal(_("Sin conexión con el programa"))};
+document.addEventListener("visibilitychange",leido);setInterval(()=>{pintaCab();if(document.activeElement!==$("busca"))pintaLista()},30000);conecta();
+</script></body></html>

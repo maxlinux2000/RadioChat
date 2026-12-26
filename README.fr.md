@@ -1,0 +1,141 @@
+<p align="center"><img src="empaqueta/icono.svg" width="120" alt="RadioChat"></p>
+<h1 align="center">RadioChat</h1>
+<p align="center">Des messages courts par radio, présentés comme une messagerie. Conçu pour la CB (27 MHz) en bande latérale.</p>
+
+<p align="center">
+  <a href="README.md"><img src="docs/banderas/es.svg" width="24" alt=""> Español</a> &nbsp;·&nbsp;
+  <a href="README.en.md"><img src="docs/banderas/en.svg" width="24" alt=""> English</a> &nbsp;·&nbsp;
+  <a href="README.fr.md"><img src="docs/banderas/fr.svg" width="24" alt=""> <b>Français</b></a> &nbsp;·&nbsp;
+  <a href="README.it.md"><img src="docs/banderas/it.svg" width="24" alt=""> Italiano</a> &nbsp;·&nbsp;
+  <a href="README.de.md"><img src="docs/banderas/de.svg" width="24" alt=""> Deutsch</a>
+</p>
+
+<p align="center"><a href="../../releases/latest"><b>⬇ Télécharger</b></a> &nbsp; <a href="../../actions/workflows/paquetes.yml"><img src="../../actions/workflows/paquetes.yml/badge.svg" alt="Compilation"></a></p>
+
+![Une conversation dans RadioChat](docs/img/chat.fr.webp)
+
+Vous écrivez, et RadioChat émet le texte sous forme de son avec votre radio. Ni Internet ni serveur : les stations se parlent entre
+elles, et celles qui en entendent d'autres servent de pont.
+
+- **Trois modes** dans le même programme : **RadioChat**, rapide ; **JS8Call**, compatible avec le programme original ; et
+  **Rattlegram**, pour talkies avec VOX, compatible avec l'application Android.
+- **Deux radios à la fois**, par exemple la CB et un talkie PMR, avec une passerelle qui transmet les messages de l'une à l'autre.
+- **Confirmation et relais :** il répète ce qui se perd, passe par des stations intermédiaires et conserve les messages jusqu'à 72 heures.
+- **Carnet** qui se remplit tout seul, avec les stations directes et celles qu'on joint par d'autres.
+- **Carte du monde avec grille Maidenhead**, qui fonctionne hors ligne.
+- Thèmes clair et sombre, fond personnalisé et cinq langues.
+
+> **Tout est émis en clair.** Quiconque est sur la fréquence peut le lire. De plus, le programme **émet tout seul** : il s'annonce
+> toutes les 15 minutes et répond aux demandes. Vérifiez ce que votre pays autorise en matière de fréquences, de puissance et de modes.
+
+| Carnet | Carte |
+|---|---|
+| ![Carnet](docs/img/agenda.fr.webp) | ![Carte](docs/img/mapa.fr.webp) |
+
+## Installer
+Téléchargez le fichier de votre système dans [Releases](../../releases/latest). Il s'ouvre dans votre navigateur, à l'adresse
+`http://127.0.0.1:8073`.
+
+| Système | Fichier | Comment l'ouvrir |
+|---|---|---|
+| **Linux** (2018 ou plus récent) | `…-linux-x86_64.AppImage`<br>`…-linux-aarch64.AppImage` (Raspberry Pi 64 bits) | `chmod +x RadioChat-*.AppImage`, puis double-clic |
+| **Windows** 10 et 11, 64 bits | `…-windows-x64-portable.zip` | Décompressez et ouvrez `RadioChat.exe`. Rien n'est installé ; les données restent dans le dossier `datos` |
+| **macOS** 10.15 ou plus récent, Intel | `…-macos-intel.dmg` | Glissez RadioChat dans Applications |
+| **macOS** 11 ou plus récent, série M | `…-macos-apple-silicon.dmg` | Glissez RadioChat dans Applications |
+
+**Linux:** À la première ouverture, l'AppImage s'ajoute toute seule au menu des applications, avec son icône. Si vous déplacez le fichier, ouvrez-le une fois depuis son nouvel emplacement.
+
+Les programmes n'ont pas de signature commerciale ; le système vous avertit donc la première fois :
+- **Windows :** « Informations complémentaires », puis « Exécuter quand même ».
+- **macOS :** ouvrez-le une fois, puis Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ». Autorisez le microphone :
+  c'est par là qu'entre l'audio de la radio.
+
+Pour le fermer : ☰ → Programme → **Quitter RadioChat**. Fermer l'onglet ne l'arrête pas.
+
+### L'essayer sans radio
+☰ → Mode développeur → **Ouvrir le laboratoire** : plusieurs stations simulées qui se parlent. « En chaîne » montre le relais.
+
+## Brancher la radio
+Toute interface convient si elle a une entrée et une sortie audio, et un PTT par port série USB (EasyDigi et similaires), VOX ou Hamlib.
+
+| Interface | Radio |
+|---|---|
+| Sortie de l'ordinateur → transformateur → **audio TX** | Entrée audio de la prise micro |
+| **Audio RX** → transformateur → entrée de l'ordinateur | Sortie auxiliaire ou haut-parleur externe |
+| **PTT** (collecteur de l'optocoupleur) | Broche PTT du micro |
+| **GND** côté radio (émetteur de l'optocoupleur) | Masse du micro |
+
+Les broches du micro changent d'une radio à l'autre : consultez son manuel. Ne reliez pas la masse de l'ordinateur à celle de la radio.
+
+1. Radio **éteinte**, ouvrez ☰, choisissez le PTT, son port et la ligne RTS, puis enregistrez.
+2. Allumez-la sur charge fictive et cliquez sur « Tester seulement le PTT » : elle doit émettre 1 seconde **puis revenir**. Si elle n'émet
+   pas, essayez DTR. Si elle reste en émission, débranchez l'USB.
+3. Choisissez les cartes son et montez le volume de réception jusqu'à ce que l'indicateur affiche « correct ».
+4. Cliquez sur « Émettre 2 s de tonalité », montez le niveau jusqu'à ce que l'ALC commence à bouger, puis baissez un peu. Désactivez
+   compresseur, écho et roger beep.
+5. Avec un PTT par câble, réglez « Tonalité préalable » sur 100 ms.
+
+Les modes numériques émettent à puissance continue : commencez bas et veillez à ce que la radio ne chauffe pas.
+
+### Autorisation du port USB
+Sous Linux seulement, et une seule fois. Si « pas d'autorisation » s'affiche, lancez ceci, puis fermez la session et reconnectez-vous :
+```
+./RadioChat-*.AppImage --permisos-usb
+```
+Si le port n'apparaît pas et que `brltty` est installé, c'est lui qui prend les adaptateurs CH340 : `sudo apt remove brltty`.
+
+## Deux radios et passerelle
+Avec deux cartes son USB, vous pouvez utiliser la CB et un talkie en même temps. Dans ☰ → **Deuxième radio**, activez-la, choisissez son
+mode (Rattlegram), ses cartes et le PTT, puis enregistrez. RadioChat retient chaque carte par son nom et sa prise USB, pas par le numéro
+que lui donne le système : s'il en manque une, il le dit et n'en utilise pas une autre. Sous Linux, elle se rouvre seule une fois rebranchée.
+
+**Talkie avec VOX :** laissez la tonalité préalable à environ 600 ms, et augmentez-la si le début se perd. Réglez la sensibilité du VOX au
+maximum et coupez le roger beep. Si les messages arrivent mais pas les ✓✓, augmentez « Attente avant de répondre » dans Modes → Rattlegram.
+
+**Passerelle :** l'interrupteur est sous la liste des conversations. Elle transmet les messages pour tous, pour vos groupes et pour
+quelqu'un qu'on n'entend que sur l'autre radio, avec le nom de l'auteur devant (`30ABC1> salut`) ou derrière en JS8Call
+(`SALUT *DE* 30ABC1`). Ce qui a déjà traversé une passerelle n'en traverse pas une autre. JS8Call met de 1 à 3 minutes par message : si
+le talkie a beaucoup de trafic, une partie ne passera pas.
+
+> En PMR446, beaucoup de pays n'autorisent ni les données, ni les stations fixes ou les relais. Vérifiez vos règles avant d'y utiliser la passerelle.
+
+## Les trois modes
+| | RadioChat | JS8Call | Rattlegram |
+|---|---|---|---|
+| Parle avec | D'autres RadioChat | JS8Call original et RadioChat dans ce mode | D'autres RadioChat et l'application Rattlegram |
+| 128 caractères | Environ 8 s | De 1 à 3 min | Moins de 2 s |
+| Texte | Tout, émojis compris | Majuscules ; sans accents si vous demandez une confirmation | Tout, émojis compris ; 170 octets au total |
+| Horloge | Sans importance | À l'heure, à moins de 1 s près | Sans importance |
+| Si ça n'arrive pas | Répète, relaie et conserve | Vous le répétez, ou le laissez dans la boîte d'une autre station | Répète. L'application ne confirme pas |
+
+✓ émis, en route ou dans une boîte · ✓✓ confirmé par le destinataire.
+
+## Depuis le téléphone, sur votre réseau
+Lancez le programme avec `--host 0.0.0.0 --password VOTRE_MOT_DE_PASSE` et ouvrez sur le téléphone l'adresse de l'ordinateur, port 8073.
+La connexion n'est pas chiffrée : ne l'exposez pas à Internet. `--help` affiche les autres options.
+
+## Compiler
+| Paquet | Commande | Où |
+|---|---|---|
+| AppImage | `bash empaqueta/appimage.sh` | N'importe quel Linux ; il suffit de `curl` et `tar` |
+| Windows portable | `powershell -ExecutionPolicy Bypass -File empaqueta\windows.ps1` | Windows avec Python 3.13 |
+| DMG | `bash empaqueta/macos.sh` | Un Mac du même type, avec Python 3.13 |
+
+Le résultat se trouve dans `salida/`. Sur GitHub, `.github/workflows/paquetes.yml` fait tout : il compile et teste chaque changement, et
+publie une version quand vous envoyez une étiquette. Elle doit correspondre à `VERSION` dans `nucleo/comun.py` :
+```
+git tag v0.11.0 && git push origin v0.11.0
+```
+Pour l'utiliser depuis le code sous Debian ou Ubuntu : `bash instalar.sh`, puis `./radiochat`.
+
+## À l'intérieur
+`radiochat.py` serveur · `nucleo/` audio, PTT, modem et station · `modos/` un dossier par mode · `web/` interface · `idiomas/`
+traductions · `empaqueta/` paquets · `pruebas/` tests. Le code est écrit en espagnol. Pour ajouter un mode :
+[modos/LEEME.md](modos/LEEME.md) (en espagnol). Vos propres modes peuvent aussi aller dans le dossier de données, dans `modos/`.
+
+## État et licence
+Programme expérimental. Testé en simulation, par carte son et avec JS8Call 2.2.0 ; encore peu d'expérience sur l'air.
+
+Licence [GPL-3.0](LICENSE). Le modem et le mode JS8Call dérivent de [JS8Call](https://github.com/js8call/js8call) et de WSJT-X.
+Le modem Rattlegram est d'[aicodix](https://github.com/aicodix/rattlegram), avec sa propre licence dans `modos/rattlegram/fuente/`.
+Carte : Natural Earth (domaine public) et GeoNames (CC BY 4.0).
