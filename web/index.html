@@ -166,7 +166,7 @@ function conversas(){const r=new Map([[TODOS,{i:TODOS,t:0,n:0}],...(S.cfg.grupos
  for(const m of S.ms.values()){const c=r.get(m.otro)||{i:m.otro,t:0,n:0};c.u=m;c.t=m.hora;if(!m.mio&&!m.leido)c.n++;r.set(m.otro,c)}
  for(const i of S.extra)if(!r.has(i))r.set(i,{i,t:Date.now()/1000,n:0});return r}
 function fila(c){const b=el("button","fila"),a=el("div","avatar"),d=el("div"),x=S.ct.get(c.i),r=el("div","der");avatar(a,c.i);b.dataset.i=c.i;
- b.setAttribute("aria-current",c.i===S.otro);d.append(el("p",c.i===TODOS?"":"ind",nombre(c.i)));if(x&&x.red!==S.red)d.firstChild.append(el("span","tag",RED(x.red)));if(c.i===TODOS)d.firstChild.style.fontWeight=600;if(x&&x.nota)d.firstChild.append(el("span","nt",x.nota));
+ b.setAttribute("aria-current",c.i===S.otro);d.append(el("p",c.i===TODOS?"":"ind",nombre(c.i)));if(x&&x.red!==S.red)d.firstChild.append(el("span","tag",RED(x.red)));if(x?.repetidor)d.firstChild.append(el("span","tag",_("repetidor")));if(c.i===TODOS)d.firstChild.style.fontWeight=600;if(x&&x.nota)d.firstChild.append(el("span","nt",x.nota));
  let p=c.nuevo?_("Empezar conversación"):c.u?(c.u.mio?_("Tú:")+" ":c.i===TODOS||grupo(c.i)?c.u.autor+": ":"")+c.u.texto:c.i===TODOS?_("Mensajes para quien esté a la escucha"):grupo(c.i)?_("Mensajes para el grupo"):x?[km(x),como(x)].filter(Boolean).join(", "):_("Sin mensajes");
  d.append(el("p","previo",p));if(c.u)r.append(el("span","",cuando(c.u.hora)));if(c.n)r.append(el("span","globo",c.n));b.append(a,d,r);return b}
 function pintaLista(){const f=$("busca").value.trim().toUpperCase(),l=$("lista"),v=conversas(),arriba=l.scrollTop,foco=document.activeElement?.dataset?.i;l.textContent="";

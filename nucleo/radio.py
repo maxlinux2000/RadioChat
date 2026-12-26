@@ -186,7 +186,9 @@ class Radio:
         e = np.abs(np.fft.rfft(x)) ** 2
         f = np.fft.rfftfreq(len(x), 1 / FS)
         p = float(e[(f > 500) & (f < 2500)].sum() / len(x) ** 2) + 1e-14
-        self.nivel = p if self.nivel == 0 else 0.6 * self.nivel + 0.4 * p
+        # suelta deprisa: tras una ráfaga, un walkie con silenciador se queda en silencio total
+        k = 0.4 if p > self.nivel > 0 else 0.75 if self.nivel else 1
+        self.nivel += k * (p - self.nivel)
         ahora = time.monotonic()
         if not self.minimos or ahora - self.minimos[-1][0] > 1:
             self.minimos.append([ahora, self.nivel])
@@ -273,7 +275,8 @@ class Radio:
                 (self.red,)).fetchall():
             if ahora - f["hora"] > self.cfg["caduca_h"] * 3600:
                 self.pon_estado(f["n"], "fallo")
-            elif f["estado"] == "cola" or (f["estado"] == "espera" and ahora - f["ultimo"] > 60 and self.elegido.lista(f)):
+            elif f["estado"] == "cola" or (f["estado"] == "espera" and ahora - f["ultimo"] > 60 and self.elegido.lista(f)) \
+                    or (f["estado"] == "camino" and self.elegido.repasa(f)):
                 return f
         return None
 
@@ -309,7 +312,7 @@ class Radio:
             except Parado:
                 if f:                             # lo de otros no se pierde: queda para luego
                     self.bd.execute("update mensajes set ultimo=? where n=?", (time.time(), f["n"]))
-                    self.pon_estado(f["n"], "cancelado" if f["mio"] else "espera")
+                    self.pon_estado(f["n"], "camino" if f["estado"] == "camino" else "cancelado" if f["mio"] else "espera")
             except Exception as e:
                 if f:
                     self.pon_estado(f["n"], "fallo")

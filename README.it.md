@@ -90,6 +90,10 @@ sistema: se una manca lo dice, e non ne usa un'altra al suo posto. Su Linux si r
 **Walkie-talkie con VOX:** lascia il tono iniziale a circa 600 ms e aumentalo se si perde l'inizio. Metti la sensibilità del VOX al massimo
 e togli il roger beep. Se i messaggi arrivano ma i ✓✓ no, aumenta «Attesa prima di rispondere» in Modi → Rattlegram.
 
+**Rete e ripetitore:** i messaggi passano di walkie-talkie in walkie-talkie fino a chi non si sente direttamente. Una stazione in un posto alto
+può fare da ripetitore per tutti: attivalo in Modi → Rattlegram → Ripetitore. RadioChat per Android usa la stessa rete, descritta in
+[PROTOCOLO.md](modos/rattlegram/PROTOCOLO.md) (in spagnolo).
+
 **Ponte:** l'interruttore è sotto l'elenco delle conversazioni. Passa i messaggi per tutti, per i tuoi gruppi e per chi si sente solo
 sull'altra radio, con il nome dell'autore davanti (`30ABC1> ciao`) o dietro in JS8Call (`CIAO *DE* 30ABC1`). Ciò che ha già attraversato un
 ponte non ne attraversa un altro. JS8Call impiega da 1 a 3 minuti per messaggio: se il walkie-talkie ha molto traffico, una parte non passerà.
@@ -121,7 +125,7 @@ La connessione non è cifrata: non esporla a Internet. `--help` mostra le altre 
 Il risultato finisce in `salida/`. Su GitHub fa tutto `.github/workflows/paquetes.yml`: compila e prova ogni modifica, e pubblica una
 versione quando invii un'etichetta. Deve coincidere con `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.11.1 && git push origin v0.11.1
+git tag v0.12.0 && git push origin v0.12.0
 ```
 Per usarlo dal codice su Debian o Ubuntu: `bash instalar.sh`, poi `./radiochat`.
 

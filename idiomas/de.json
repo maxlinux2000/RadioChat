@@ -333,5 +333,8 @@
  "Sin audio": "Kein Ton",
  "Reenviar entre {a} y {b}": "Zwischen {a} und {b} weiterleiten",
  "Primero guarda los ajustes de la segunda radio": "Speichere zuerst die Einstellungen des zweiten Funkgeräts",
- "Elige las dos tarjetas de audio de la segunda radio, la de entrada y la de salida": "Wähle beide Soundkarten des zweiten Funkgeräts, Eingang und Ausgang"
+ "Elige las dos tarjetas de audio de la segunda radio, la de entrada y la de salida": "Wähle beide Soundkarten des zweiten Funkgeräts, Eingang und Ausgang",
+ "Repetidor": "Relais",
+ "Repite para todos lo que oye. Es para una estación en un sitio alto: con una por zona basta.": "Wiederholt für alle, was sie hört. Für eine Station an einem hohen Ort: Eine pro Gebiet genügt.",
+ "repetidor": "Relais"
 }

@@ -93,6 +93,10 @@ Systems: Fehlt eine, meldet es das und nimmt keine andere. Unter Linux wird sie 
 **Handfunkgerät mit VOX:** Lass den Vorlaufton bei etwa 600 ms und erhöhe ihn, wenn der Anfang fehlt. Stelle die VOX-Empfindlichkeit auf
 Maximum und schalte den Roger-Beep ab. Kommen Nachrichten an, aber keine ✓✓, erhöhe „Wartezeit vor dem Antworten“ unter Modi → Rattlegram.
 
+**Netz und Relais:** Nachrichten wandern von Funkgerät zu Funkgerät bis zu Stationen, die sich nicht direkt hören. Eine Station an einem hohen
+Ort kann als Relais für alle dienen: Modi → Rattlegram → Relais. RadioChat für Android nutzt dasselbe Netz, beschrieben in
+[PROTOCOLO.md](modos/rattlegram/PROTOCOLO.md) (auf Spanisch).
+
 **Brücke:** Der Schalter ist unter der Gesprächsliste. Sie gibt Nachrichten an alle, an deine Gruppen und an Stationen weiter, die nur auf dem
 anderen Funkgerät zu hören sind, mit dem Namen des Absenders davor (`30ABC1> hallo`) oder dahinter in JS8Call (`HALLO *DE* 30ABC1`). Was
 schon über eine Brücke lief, läuft über keine weitere. JS8Call braucht 1 bis 3 Minuten pro Nachricht: Ist auf dem Handfunkgerät viel los,
@@ -125,7 +129,7 @@ Die Verbindung ist nicht verschlüsselt: Mach sie nicht aus dem Internet erreich
 Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Es baut und testet jede Änderung und
 veröffentlicht eine Version, wenn du einen Tag hochlädst. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
 ```
-git tag v0.11.1 && git push origin v0.11.1
+git tag v0.12.0 && git push origin v0.12.0
 ```
 Aus dem Quellcode unter Debian oder Ubuntu: `bash instalar.sh`, dann `./radiochat`.
 

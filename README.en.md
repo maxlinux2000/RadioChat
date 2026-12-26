@@ -90,6 +90,10 @@ it: if one is missing it says so and never uses another instead. On Linux, it re
 **Handheld with VOX:** leave "Lead-in tone" at about 600 ms and raise it if the beginning is lost. Set VOX sensitivity to maximum and turn
 the roger beep off. If messages arrive but the ✓✓ do not, raise "Wait before replying" in Modes → Rattlegram.
 
+**Network and repeater:** messages hop from handheld to handheld to reach stations that cannot hear each other. A station on high ground can
+act as a repeater for everyone: turn it on in Modes → Rattlegram → Repeater. RadioChat for Android uses the same network, described in
+[PROTOCOLO.md](modos/rattlegram/PROTOCOLO.md) (in Spanish).
+
 **Bridge:** the switch is below the conversation list. It passes messages for everyone, for your groups and for anyone only heard on the
 other radio, with the author's name in front (`30ABC1> hello`) or behind in JS8Call (`HELLO *DE* 30ABC1`). Anything that has already
 crossed a bridge does not cross again. JS8Call takes 1 to 3 minutes per message: if the handheld is busy, some will not be passed on.
@@ -121,7 +125,7 @@ The connection is not encrypted: do not expose it to the Internet. `--help` list
 The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: it builds and tests every change, and publishes a
 release when you push a tag. The tag must match `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.11.1 && git push origin v0.11.1
+git tag v0.12.0 && git push origin v0.12.0
 ```
 To run it from source on Debian or Ubuntu: `bash instalar.sh`, then `./radiochat`.
 

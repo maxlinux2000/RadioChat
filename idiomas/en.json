@@ -333,5 +333,8 @@
  "Sin audio": "No audio",
  "Reenviar entre {a} y {b}": "Forward between {a} and {b}",
  "Primero guarda los ajustes de la segunda radio": "Save the second radio's settings first",
- "Elige las dos tarjetas de audio de la segunda radio, la de entrada y la de salida": "Choose both sound cards for the second radio, input and output"
+ "Elige las dos tarjetas de audio de la segunda radio, la de entrada y la de salida": "Choose both sound cards for the second radio, input and output",
+ "Repetidor": "Repeater",
+ "Repite para todos lo que oye. Es para una estación en un sitio alto: con una por zona basta.": "Repeats what it hears for everyone. Meant for a station on high ground: one per area is enough.",
+ "repetidor": "repeater"
 }

@@ -9,7 +9,7 @@ En el texto va quién lo escribió: «30ABC1> hola», o «HOLA *DE* 30ABC1» en 
 import re
 import time
 import unicodedata
-from .comun import TODOS
+from .comun import TODOS, indicativo_valido
 from .idioma import _
 
 RE_ANTES = re.compile(r"^([A-Z0-9/]{3,9})> ?(.+)$", re.S)
@@ -58,6 +58,15 @@ class Puente:
         """Estaciones de la otra radio, para que las de esta sepan que se llega a ellas por aquí."""
         otro = self._otro(modo) if self.abierto else None
         return [c["indicativo"] for c in self.est.vecinos(otro.clave)] if otro else []
+
+    def al_otro_lado(self, modo):
+        """{estación: intermediarios} de todo lo que se alcanza por la otra radio, aunque sea a través de otras."""
+        otro = self._otro(modo) if self.abierto else None
+        if not otro:
+            return {}
+        v = {i: s for i, (s, __) in otro.lejanas().items()}
+        v.update((c["indicativo"], 0) for c in self.est.vecinos(otro.clave))
+        return {i: s for i, s in v.items() if indicativo_valido(i) and i != self.est.yo}
 
     def _repetido(self, autor, texto):
         ahora, k = time.time(), (autor, _huella(texto))

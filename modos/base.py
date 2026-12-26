@@ -86,6 +86,10 @@ class Modo:
         """¿Toca ya volver a intentar un mensaje que estaba en espera?"""
         return False
 
+    def repasa(self, f):
+        """¿Toca preguntar por un mensaje «en camino» del que no se sabe nada? Se le vuelve a pasar a despacha()."""
+        return False
+
     def repetible(self, m):
         """¿Se ofrece «Repetir» en un mensaje ya transmitido?"""
         return False

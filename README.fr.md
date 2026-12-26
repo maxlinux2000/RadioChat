@@ -92,6 +92,10 @@ que lui donne le système : s'il en manque une, il le dit et n'en utilise pas un
 **Talkie avec VOX :** laissez la tonalité préalable à environ 600 ms, et augmentez-la si le début se perd. Réglez la sensibilité du VOX au
 maximum et coupez le roger beep. Si les messages arrivent mais pas les ✓✓, augmentez « Attente avant de répondre » dans Modes → Rattlegram.
 
+**Réseau et répéteur :** les messages passent de talkie en talkie jusqu'à qui ne s'entend pas directement. Une station sur un point haut peut
+servir de répéteur pour tous : activez-le dans Modes → Rattlegram → Répéteur. RadioChat pour Android utilise le même réseau, décrit dans
+[PROTOCOLO.md](modos/rattlegram/PROTOCOLO.md) (en espagnol).
+
 **Passerelle :** l'interrupteur est sous la liste des conversations. Elle transmet les messages pour tous, pour vos groupes et pour
 quelqu'un qu'on n'entend que sur l'autre radio, avec le nom de l'auteur devant (`30ABC1> salut`) ou derrière en JS8Call
 (`SALUT *DE* 30ABC1`). Ce qui a déjà traversé une passerelle n'en traverse pas une autre. JS8Call met de 1 à 3 minutes par message : si
@@ -124,7 +128,7 @@ La connexion n'est pas chiffrée : ne l'exposez pas à Internet. `--help` affich
 Le résultat se trouve dans `salida/`. Sur GitHub, `.github/workflows/paquetes.yml` fait tout : il compile et teste chaque changement, et
 publie une version quand vous envoyez une étiquette. Elle doit correspondre à `VERSION` dans `nucleo/comun.py` :
 ```
-git tag v0.11.1 && git push origin v0.11.1
+git tag v0.12.0 && git push origin v0.12.0
 ```
 Pour l'utiliser depuis le code sous Debian ou Ubuntu : `bash instalar.sh`, puis `./radiochat`.
 

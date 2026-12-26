@@ -2,7 +2,7 @@
 import asyncio
 import random
 import time
-from nucleo.comun import MAX_TEXTO, VIGENCIA, indicativo_valido
+from nucleo.comun import MAX_TEXTO, VIGENCIA
 from nucleo.idioma import _
 from nucleo.modem import Receptor, modula
 from nucleo.puente import autor_real
@@ -265,7 +265,7 @@ class ModoChat(Modo):
         que llevan más sin salir. La zona gasta 25 bits y casi nunca cambia: va con las novedades y cada 45 min."""
         ahora = time.time()
         lista = [(c["indicativo"], 1) for c in self.est.vecinos(self.clave)]
-        lista += [(i, 1) for i in self.est.puente.vecinas(self) if indicativo_valido(i) and i not in dict(lista)]
+        lista += [(i, s + 1) for i, s in self.est.puente.al_otro_lado(self).items() if s < pr.MAX_SALTOS and i not in dict(lista)]
         lista += sorted(((i, s + 1) for i, (s, _) in self._alcance().items() if s < pr.MAX_SALTOS and i not in dict(lista)),
                         key=lambda x: x[1])
         completa = len(lista) <= pr.MAX_LISTA

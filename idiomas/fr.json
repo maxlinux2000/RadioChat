@@ -333,5 +333,8 @@
  "Sin audio": "Pas de son",
  "Reenviar entre {a} y {b}": "Relayer entre {a} et {b}",
  "Primero guarda los ajustes de la segunda radio": "Enregistrez d'abord les réglages de la deuxième radio",
- "Elige las dos tarjetas de audio de la segunda radio, la de entrada y la de salida": "Choisissez les deux cartes son de la deuxième radio, l'entrée et la sortie"
+ "Elige las dos tarjetas de audio de la segunda radio, la de entrada y la de salida": "Choisissez les deux cartes son de la deuxième radio, l'entrée et la sortie",
+ "Repetidor": "Répéteur",
+ "Repite para todos lo que oye. Es para una estación en un sitio alto: con una por zona basta.": "Répète pour tous ce qu'elle entend. Pour une station sur un point haut : une par zone suffit.",
+ "repetidor": "répéteur"
 }
