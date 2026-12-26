@@ -54,9 +54,11 @@ class App:
 class Menu(NSObject):
     def __getattr__(s, n): return lambda *a: None
 app = App(); ak = types.ModuleType("AppKit"); ak.NSApplication = types.SimpleNamespace(sharedApplication=lambda: app); ak.NSApplicationActivationPolicyRegular = 0; ak.NSMenu = ak.NSMenuItem = Menu
-fo = types.ModuleType("Foundation"); fo.NSObject = NSObject; po = types.ModuleType("PyObjCTools"); po.AppHelper = types.SimpleNamespace(callAfter=lambda f, *a: cola.append((f, a)))
+fo = types.ModuleType("Foundation"); fo.NSObject = NSObject
+pedido = []; fo.NSUserDefaults = types.SimpleNamespace(standardUserDefaults=lambda: types.SimpleNamespace(setBool_forKey_=lambda v, k: pedido.append((k, v))))
+fo.NSProcessInfo = types.SimpleNamespace(processInfo=lambda: types.SimpleNamespace(beginActivityWithOptions_reason_=lambda o, r: pedido.append(o) or object())); po = types.ModuleType("PyObjCTools"); po.AppHelper = types.SimpleNamespace(callAfter=lambda f, *a: cola.append((f, a)))
 sys.modules.update(AppKit=ak, Foundation=fo, PyObjCTools=po)
 para = threading.Event(); srv = types.SimpleNamespace(abre_pagina=lambda: hechos.append("página"), sal=para.set)
 def trabajo(): para.wait(5); hechos.append("servidor parado")
 from nucleo import mac; mac.corre(trabajo, srv)
-assert hechos == ["página", "servidor parado", "cerrada"], hechos; print("Dock de macOS correcto"); print("TODO BIEN")
+assert hechos == ["página", "servidor parado", "cerrada"], hechos; assert pedido == [("NSAppSleepDisabled", True), 0xFF00EFFFFF], pedido; print("Dock de macOS correcto, y sin App Nap"); print("TODO BIEN")

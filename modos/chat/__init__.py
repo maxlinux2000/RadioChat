@@ -379,10 +379,17 @@ class ModoChat(Modo):
             if difusion:
                 return True
             # el otro puede esperar 1,7 tramas antes de pedir las que faltan
-            limite = 3.2 * modo.segundos + 2.0 + 2 * self.est.previo
-            try:
-                await asyncio.wait_for(e["llega"].wait(), limite)
-            except asyncio.TimeoutError:
+            limite = 3.2 * modo.segundos + 2.0 + 2 * self.est.previo + 2 * sin_respuesta      # por si el otro va lento
+            tope = time.monotonic() + limite + 15
+            while True:
+                try:
+                    await asyncio.wait_for(e["llega"].wait(), limite)
+                    break
+                except asyncio.TimeoutError:
+                    limite = self.est.atraso()    # la respuesta puede estar en el audio que falta por atender
+                    if limite < 0.5 or time.monotonic() > tope:
+                        break
+            if not e["llega"].is_set():
                 sin_respuesta += 1
                 e["faltan"] = todas
                 if sin_respuesta >= INTENTOS:

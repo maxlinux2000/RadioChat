@@ -124,7 +124,7 @@ La connexion n'est pas chiffrée : ne l'exposez pas à Internet. `--help` affich
 Le résultat se trouve dans `salida/`. Sur GitHub, `.github/workflows/paquetes.yml` fait tout : il compile et teste chaque changement, et
 publie une version quand vous envoyez une étiquette. Elle doit correspondre à `VERSION` dans `nucleo/comun.py` :
 ```
-git tag v0.11.0 && git push origin v0.11.0
+git tag v0.11.1 && git push origin v0.11.1
 ```
 Pour l'utiliser depuis le code sous Debian ou Ubuntu : `bash instalar.sh`, puis `./radiochat`.
 

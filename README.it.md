@@ -121,7 +121,7 @@ La connessione non è cifrata: non esporla a Internet. `--help` mostra le altre 
 Il risultato finisce in `salida/`. Su GitHub fa tutto `.github/workflows/paquetes.yml`: compila e prova ogni modifica, e pubblica una
 versione quando invii un'etichetta. Deve coincidere con `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.11.0 && git push origin v0.11.0
+git tag v0.11.1 && git push origin v0.11.1
 ```
 Per usarlo dal codice su Debian o Ubuntu: `bash instalar.sh`, poi `./radiochat`.
 

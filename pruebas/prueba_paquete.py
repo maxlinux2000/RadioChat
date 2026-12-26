@@ -30,10 +30,17 @@ async def main():
                 di("página, mapa y fondos", True)
                 r = await asyncio.to_thread(subprocess.run, arranque, env=ENT, timeout=90); di("abrirlo otra vez no estorba", r.returncode == 0 and p.poll() is None)
                 async def lee(w, f, s=60):
-                    async with asyncio.timeout(s):
-                        async for m in w:
-                            m = json.loads(m.data)
-                            if f(m): return m
+                    visto, t0 = [], time.time()
+                    try:
+                        async with asyncio.timeout(s):
+                            async for m in w:
+                                m = json.loads(m.data)
+                                if f(m): return m
+                                if m["t"] == "mensaje": visto.append((round(time.time() - t0, 1), m["m"]["estado"], m["m"]["modo"]))
+                                elif m["t"] == "estado": visto.append((round(time.time() - t0, 1), *[x["canal"] for x in m["radios"]], m["error"]))
+                                elif m["t"] == "error": visto.append((round(time.time() - t0, 1), m["texto"]))
+                    except TimeoutError:
+                        print("MAL  no llega lo esperado. Lo visto:", *visto, sep="\n     ", flush=True); raise
                 for i, x in dict(es="Rápido", en="Fast", fr="Rapide", it="Veloce", de="Schnell").items():
                     async with s.ws_connect(f"{U}/dev/1/ws?idioma={i}") as w:
                         m = await lee(w, lambda m: m["t"] == "inicio"); assert m["modos"][0]["velocidades"][0]["nombre"] == x, m["modos"][0]
@@ -42,7 +49,7 @@ async def main():
                 async with s.ws_connect(U + "/dev/1/ws") as a, s.ws_connect(U + "/dev/2/ws") as b:
                     t = time.time(); await a.send_json(dict(o="manda", otro="30XYZ102", texto="¿Me copias? ✓"))
                     m = await lee(b, lambda m: m["t"] == "mensaje" and not m["m"]["mio"], 90); di("mensaje de una estación a otra", m["m"]["texto"] == "¿Me copias? ✓", f"{time.time() - t:.1f} s")
-                    m = await lee(a, lambda m: m["t"] == "mensaje" and m["m"]["estado"] == "entregado", 90); di("con confirmación", bool(m))
+                    m = await lee(a, lambda m: m["t"] == "mensaje" and m["m"]["estado"] == "entregado", 180); di("con confirmación", bool(m))
                     await a.send_json(dict(o="salir")); await lee(b, lambda m: m["t"] == "adios", 10)
                 di("Salir cierra el programa", await asyncio.to_thread(p.wait, 20) == 0)
         finally:

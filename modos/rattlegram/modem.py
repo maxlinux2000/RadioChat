@@ -6,7 +6,7 @@ import sys
 from dataclasses import dataclass
 from statistics import NormalDist
 import numpy as np
-from nucleo.modem import CENTRO, FS
+from nucleo.modem import CENTRO
 from nucleo.sistema import RECURSOS
 
 BYTES = 170
@@ -53,7 +53,7 @@ def modula(mensaje, nombre, fs=48000, amplitud=0.5, previo=0.0):
 
 @dataclass
 class Rafaga:
-    """Lo oído. Con texto=None solo se sabe que ha empezado una ráfaga."""
+    """Lo oído. Con texto=None solo se sabe que ha empezado una ráfaga; con "" es un saludo sin mensaje."""
     nombre: str
     texto: str = None
     snr: float = 0.0
@@ -87,7 +87,8 @@ class Receptor:
             r = self.b.rat_oye(self.d, x[i:].ctypes.data, self.trozo, ctypes.byref(o))
             if r in (1, 2):
                 nombre = o.nombre.decode("ascii", "replace").strip().replace(" ", "/")
-                texto = bytes(o.mensaje).split(b"\0")[0].decode("utf8", "replace") if r == 2 else None
-                salida.append(Rafaga(nombre, texto, _snr(o.errores) if r == 2 else 0.0, o.hz - CENTRO))
+                # el «ping» de la app es una ráfaga sin mensaje (modo 0)
+                texto = bytes(o.mensaje).split(b"\0")[0].decode("utf8", "replace") if r == 2 else "" if o.modo == 0 else None
+                salida.append(Rafaga(nombre, texto, _snr(o.errores if r == 2 else 0), o.hz - CENTRO))
         self.resto = x[n:].copy()
         return salida

@@ -121,7 +121,7 @@ La conexión no va cifrada: no la expongas a Internet. `--help` muestra las dem�
 El resultado queda en `salida/`. En GitHub lo hace todo `.github/workflows/paquetes.yml`: con cada cambio compila y prueba, y al subir
 una etiqueta publica la versión. La etiqueta debe coincidir con `VERSION` en `nucleo/comun.py`:
 ```
-git tag v0.11.0 && git push origin v0.11.0
+git tag v0.11.1 && git push origin v0.11.1
 ```
 Para usarlo desde el código en Debian o Ubuntu: `bash instalar.sh` y `./radiochat`.
 

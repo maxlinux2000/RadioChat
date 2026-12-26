@@ -21,6 +21,9 @@ async def app(punto, nombre, texto):
 async def main():
     x = np.pad(modula("Hola ¿qué tal? ✓ 😀".encode(), "EA4ABC/P", 48000, .4, .3), 24000)[::4]; r = Receptor(); v = [y for i in range(0, len(x), 700) for y in r.alimenta(x[i:i + 700])]
     ok("módem", [y.texto for y in v] == [None, "Hola ¿qué tal? ✓ 😀"] and v[-1].nombre == "EA4ABC/P")
+    from modos.rattlegram.modem import biblioteca
+    y = np.zeros(36000, np.int16); n = biblioteca().rat_emite(12000, b"", 0, b"PACO", 1500, y.ctypes.data, len(y)); v = Receptor().alimenta(np.pad(y[:n] / 40000, 8000).astype("f4"))
+    ok("ping de la app", [(z.nombre, z.texto) for z in v] == [("PACO", "")], v)
     # W1 y W2: solo walkie. P: walkie y CB, con el puente. C1: solo CB. APP: un teléfono con Rattlegram
     cb, pmr = CanalSimulado(12), CanalSimulado(25, vox=1.2); E = {}
     oidos = []

@@ -41,7 +41,7 @@ if sys.platform == "darwin":
     app = BUNDLE(todo, name="RadioChat.app", icon=icono, bundle_identifier="org.radiochat.app", version=VERSION, info_plist={
         "CFBundleDisplayName": "RadioChat", "CFBundleVersion": VERSION,
         "NSMicrophoneUsageDescription": "RadioChat listens to the audio coming from your radio.",
-        "NSAppSleepDisabled": True,                # sin esto macOS frena el programa cuando no se ve, y pierde audio
+        "NSAppSleepDisabled": True, "LSAppNapIsDisabled": True,      # no basta: ver _sin_siesta() en nucleo/mac.py
         "NSHighResolutionCapable": True, "LSApplicationCategoryType": "public.app-category.social-networking",
         "LSMinimumSystemVersion": "11.0" if __import__("platform").machine() == "arm64" else "10.15",
         "CFBundleLocalizations": ["es", "en", "fr", "it", "de"]})

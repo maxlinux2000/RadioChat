@@ -125,7 +125,7 @@ Die Verbindung ist nicht verschlüsselt: Mach sie nicht aus dem Internet erreich
 Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Es baut und testet jede Änderung und
 veröffentlicht eine Version, wenn du einen Tag hochlädst. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
 ```
-git tag v0.11.0 && git push origin v0.11.0
+git tag v0.11.1 && git push origin v0.11.1
 ```
 Aus dem Quellcode unter Debian oder Ubuntu: `bash instalar.sh`, dann `./radiochat`.
 

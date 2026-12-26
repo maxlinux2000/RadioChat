@@ -121,7 +121,7 @@ The connection is not encrypted: do not expose it to the Internet. `--help` list
 The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: it builds and tests every change, and publishes a
 release when you push a tag. The tag must match `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.11.0 && git push origin v0.11.0
+git tag v0.11.1 && git push origin v0.11.1
 ```
 To run it from source on Debian or Ubuntu: `bash instalar.sh`, then `./radiochat`.
 

@@ -65,8 +65,11 @@ class ModoRattlegram(Modo):
             return
         self.oido_en = ahora
         self.est.reservado = 0.0
-        if RE_NOMBRE.match(r.nombre) and r.nombre != self.est.yo and r.texto.strip():
-            self._mensaje(r.nombre, r.texto.strip(), r)
+        if RE_NOMBRE.match(r.nombre) and r.nombre != self.est.yo:
+            if r.texto.strip():
+                self._mensaje(r.nombre, r.texto.strip(), r)
+            else:
+                self._oido(r.nombre, r, False)
 
     def _mensaje(self, de, texto, r):
         est, yo = self.est, self.est.yo

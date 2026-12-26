@@ -39,7 +39,7 @@ class Radio:
         self.nivel, self.suelo, self.minimos = 0.0, None, deque(maxlen=30)
         self.reservado = 0.0                      # canal ocupado hasta (monotonic)
         self.libre_desde = time.monotonic()
-        self.tareas = []
+        self.tareas, self.avisado = [], -60.0
 
     def __getattr__(self, nombre):
         if nombre.startswith("__") or nombre == "est":
@@ -147,7 +147,11 @@ class Radio:
             if len(self.trozos) < 2:              # de 80 en 80 ms: la mitad de vueltas
                 continue
             while self.trozos:
-                x = np.concatenate([self.trozos.popleft() for _ in range(min(5, len(self.trozos)))])
+                atraso = self.atraso()
+                if atraso > 3 and time.monotonic() - self.avisado > 60:
+                    self.avisado = time.monotonic()
+                    log.warning("el equipo no da abasto: el audio se atiende con %.0f s de retraso", atraso)
+                x = np.concatenate([self.trozos.popleft() for __ in range(min(25 if atraso > 2 else 5, len(self.trozos)))])
                 if not self.transmite:
                     self._mide(x)
                 cascada = np.concatenate([cascada, x])[-7200:]
@@ -160,12 +164,19 @@ class Radio:
                     cascada = np.zeros(0, np.float32)
                 fin = self.hora_audio - sum(map(len, self.trozos)) / FS
                 for m in self.mios:               # escuchan todos los suyos, esté elegido el que esté
+                    if atraso > 3 and not m.activo:      # con retraso, lo primero es el que contesta
+                        m.reinicia()
+                        continue
                     try:
                         for cosa in await asyncio.to_thread(m.escucha, x):
                             m.atiende(cosa, fin)
                         m.tic()
                     except Exception:
                         log.exception("fallo al recibir en el modo %s", m.clave)
+
+    def atraso(self):
+        """Segundos de audio recibido que aún no se han atendido."""
+        return sum(map(len, self.trozos)) / FS
 
     def _mide(self, x):
         if (x == 0).mean() > 0.1:                 # trozo de cuando se transmitía, o silencio digital
