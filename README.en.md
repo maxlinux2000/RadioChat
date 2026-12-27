@@ -21,6 +21,7 @@ other, and those that can hear others act as a bridge.
   for handhelds with VOX, compatible with the Android app.
 - **Two radios at once**, for example the CB and a PMR handheld, with a bridge that passes messages between them.
 - **Confirmation and relaying:** it repeats what is lost, goes through intermediate stations and keeps messages for up to 72 hours.
+- **Line of sight** between two points, with the terrain profile. The chosen place is sent by radio, and the phone leads you there with a compass.
 - **Remote control** to turn your repeaters on and off by radio, including those that are a phone. The key is passed with a QR code.
 - **Contacts** that fill in by themselves, with direct stations and those reached through others.
 - **World map with a Maidenhead grid** that works offline.
@@ -50,7 +51,7 @@ The programs have no commercial signature, so the system warns you the first tim
 - **macOS:** open it once, then go to System Settings → Privacy & Security → “Open Anyway”. Allow the microphone: that is how the audio
   from the radio comes in.
 
-To close it: ☰ → Program → **Quit RadioChat**. Closing the tab does not stop it.
+To turn it off: the ⏻ button at the top, next to the name. Closing the tab does not stop it.
 
 ### Try it without a radio
 ☰ → Developer mode → **Open the lab**: several simulated stations that talk to each other. “In a chain” shows how relaying works.
@@ -113,6 +114,21 @@ You can turn it off indefinitely or for 1 to 24 hours, after which it comes back
 Commands are sent in the clear, like everything else, but carry a code that works only once. Whoever hears them can't replay them or make up others.
 Whoever sees the QR code can send commands, so don't publish it. It works in RadioChat and Rattlegram, not in JS8Call.
 
+## Line of sight
+Under **Map → Line of sight** you set two points, A and B, by tapping the map or typing a locator, coordinates or a station. You'll see the terrain
+profile, whether they are in view and how much the antennas would need to be raised. **Move to nearest high spot** takes the point to the highest place within 500 m.
+
+The first time you need to download the terrain for that area: about 11 MB for each 1° × 1° square. After that it works offline. It is the only thing RadioChat requests from
+the Internet, and only when you press Download.
+
+**Send A to…** sends the place to another station. With RadioChat for Android they open the message and a compass shows which way to go and how far, in a straight line.
+
+**Areas seen from A** colours the map around that point: green, clear view; yellow, barely in view; red, blocked. Put A where you need to reach and look for a green place for B. It applies to the
+antenna height set for B: a higher one opens up more areas. It doesn't tell how far your power reaches.
+
+The calculation doesn't see buildings or trees. It is meant for VHF and UHF; on CB the wave gets around obstacles better, and may be heard even when shown as blocked.
+Terrain: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles), by Mapzen, from [these sources](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+
 ## The three modes
 Two switches choose them. The upper one is the program you talk to: **RadioChat** or **JS8Call**. The lower one is the protocol used on air: **JS8** or
 **Rattlegram**. JS8Call only has JS8, so choosing it changes the protocol by itself. RadioChat over JS8 uses its own format, which JS8Call does not
@@ -142,7 +158,7 @@ The connection is not encrypted: do not expose it to the Internet. `--help` list
 The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: it builds and tests every change, and publishes a
 release when you push a tag. The tag must match `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.15.1 && git push origin v0.15.1
+git tag v0.17.0 && git push origin v0.17.0
 ```
 To run it from source on Debian or Ubuntu: `bash instalar.sh`, then `./radiochat`.
 

@@ -21,6 +21,7 @@ quelle che ne sentono altre fanno da ponte.
   per walkie-talkie con VOX, compatibile con l'app Android.
 - **Due radio insieme**, per esempio il CB e un walkie-talkie PMR, con un ponte che passa i messaggi dall'una all'altra.
 - **Conferma e inoltro:** ripete ciò che si perde, passa per stazioni intermedie e conserva i messaggi fino a 72 ore.
+- **Linea di vista** tra due punti, con il profilo del terreno. Il posto scelto si invia via radio, e il telefono ci porta con una bussola.
 - **Telecomando** per accendere e spegnere via radio i tuoi ripetitori, anche se sono un telefono. La chiave passa con un codice QR.
 - **Rubrica** che si riempie da sola, con le stazioni dirette e quelle raggiungibili tramite altre.
 - **Mappa del mondo con griglia Maidenhead**, che funziona senza connessione.
@@ -50,7 +51,7 @@ I programmi non hanno una firma commerciale, quindi la prima volta il sistema av
 - **macOS:** aprilo una volta, poi Impostazioni di Sistema → Privacy e sicurezza → «Apri comunque». Consenti il microfono: è da lì che
   entra l'audio della radio.
 
-Per chiuderlo: ☰ → Programma → **Esci da RadioChat**. Chiudere la scheda non lo ferma.
+Per spegnerlo: il pulsante ⏻, in alto, accanto al nome. Chiudere la scheda non lo ferma.
 
 ### Provarlo senza radio
 ☰ → Modalità sviluppatore → **Apri il laboratorio**: più stazioni simulate che parlano tra loro. «In catena» mostra l'inoltro.
@@ -113,6 +114,21 @@ Puoi spegnerlo senza limite o da 1 a 24 ore, e poi torna da solo. La risposta di
 Gli ordini viaggiano in chiaro, come tutto, ma con un codice che vale una sola volta. Chi li sente non può ripeterli né inventarne altri.
 Chi vede il QR può comandare: non pubblicarlo. Funziona con RadioChat e Rattlegram, non con JS8Call.
 
+## Linea di vista
+In **Mappa → Linea di vista** metti due punti, A e B, toccando la mappa o scrivendo un locatore, delle coordinate o una stazione. Vedrai il profilo
+del terreno, se si vedono e di quanto alzare le antenne. **Sali all'altura più vicina** porta il punto alla cima entro 500 m.
+
+La prima volta bisogna scaricare il rilievo della zona: circa 11 MB per ogni quadrato di 1° × 1°. Poi funziona senza connessione. È l'unica cosa che RadioChat chiede a
+Internet, e solo quando premi Scarica.
+
+Con **Invia A a…** mandi il posto a un'altra stazione. Se ha RadioChat per Android, apre il messaggio e una bussola indica direzione e distanza, in linea retta.
+
+**Zone viste da A** colora la mappa attorno a quel punto: verde, si vede bene; giallo, si vede appena; rosso, coperto. Metti A dove devi arrivare e cerca un posto verde per B. Vale per l'altezza
+d'antenna indicata in B: più è alta, più zone si aprono. Non dice fin dove arriva la tua potenza.
+
+Il calcolo non vede edifici né alberi. È pensato per VHF e UHF; in CB l'onda aggira meglio gli ostacoli e può arrivare anche se risulta coperta.
+Rilievo: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles), di Mapzen, con [queste fonti](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+
 ## I tre modi
 Si scelgono con due interruttori. Quello in alto è il programma con cui parli: **RadioChat** o **JS8Call**. Quello in basso, il protocollo con cui si
 trasmette: **JS8** o **Rattlegram**. JS8Call ha solo JS8, quindi scegliendolo il protocollo cambia da solo. RadioChat con JS8 usa un formato proprio,
@@ -142,7 +158,7 @@ La connessione non è cifrata: non esporla a Internet. `--help` mostra le altre 
 Il risultato finisce in `salida/`. Su GitHub fa tutto `.github/workflows/paquetes.yml`: compila e prova ogni modifica, e pubblica una
 versione quando invii un'etichetta. Deve coincidere con `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.15.1 && git push origin v0.15.1
+git tag v0.17.0 && git push origin v0.17.0
 ```
 Per usarlo dal codice su Debian o Ubuntu: `bash instalar.sh`, poi `./radiochat`.
 

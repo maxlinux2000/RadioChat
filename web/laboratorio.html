@@ -15,7 +15,7 @@ label{font-size:14px;color:var(--suave);display:flex;gap:6px;align-items:center}
 #g{flex:1;min-height:0;display:grid;gap:8px;padding:8px;grid-auto-rows:minmax(380px,1fr);grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));overflow:auto}
 iframe{width:100%;height:100%;border:0;border-radius:10px;background:var(--panel)}#e{margin:0;color:#c2410c;font-size:14px}#e:empty{display:none}
 </style></head><body><header><h1>Laboratorio</h1>
-<div class="g"><label>Sesiones<select id="n"><option>2<option>3<option selected>4<option>5<option>6</select></label><button id="empieza">Empezar</button><button id="para">Parar</button><button id="borra">Borrar mensajes</button><button id="salir">Salir de RadioChat</button></div>
+<div class="g"><label>Sesiones<select id="n"><option>2<option>3<option selected>4<option>5<option>6</select></label><button id="empieza">Empezar</button><button id="para">Parar</button><button id="borra">Borrar mensajes</button><button id="salir">Apagar RadioChat</button></div>
 <div class="g"><button id="todas">Todas se oyen</button><button id="cadena" title="Cada una oye solo a la anterior y a la siguiente: obliga a reenviar">En cadena</button><button id="anuncia">Anunciar todas</button></div>
 <div class="enl" id="enl"></div><p id="e" role="alert"></p></header><div id="g"></div>
 <script>
@@ -27,8 +27,8 @@ function pinta(d){const q=JSON.stringify(d.sesiones);$("e").textContent="";
  if(q!==antes){antes=q;$("g").replaceChildren(...d.sesiones.map((s,i)=>{const f=document.createElement("iframe");f.src=`/dev/${i+1}/`;f.title=_("Sesión {e}",{e:s});return f}));if(d.sesiones.length)$("n").value=d.sesiones.length}
  const l=[];for(let i=0;i<d.sesiones.length;i++)for(let j=i+1;j<d.sesiones.length;j++){const a=document.createElement("label"),s=document.createElement("select"),v=d.enlaces[i][j];a.append(`${d.sesiones[i].slice(-3)}–${d.sesiones[j].slice(-3)}`,s);
   for(const[x,t]of V)s.append(new Option(t,x));s.value=v==null?"":String(v);s.onchange=()=>di("enlace",{i,j,v:s.value===""?null:+s.value});l.push(a)}$("enl").replaceChildren(...l)}
-$("salir").onclick=()=>{if(confirm(_("¿Cerrar RadioChat? Dejará de recibir y de reenviar mensajes.")))di("salir")};$("empieza").onclick=()=>{antes="";di("empieza",{n:+$("n").value})};$("borra").onclick=()=>{antes="";di("borra")};for(const o of["para","todas","cadena","anuncia"])$(o).onclick=()=>di(o);
+$("salir").onclick=()=>{if(confirm(_("¿Apagar RadioChat? Dejará de recibir, de transmitir y de reenviar mensajes.")))di("salir")};$("empieza").onclick=()=>{antes="";di("empieza",{n:+$("n").value})};$("borra").onclick=()=>{antes="";di("borra")};for(const o of["para","todas","cadena","anuncia"])$(o).onclick=()=>di(o);
 function va(){ws=new WebSocket(`${location.protocol==="https:"?"wss":"ws"}://${location.host}/dev/ws?idioma=${Idioma.es()}&clave=${encodeURIComponent(clave)}`);
- ws.onmessage=e=>{const d=JSON.parse(e.data);d.t==="adios"?adios?0:(adios=1,document.body.textContent=_("RadioChat está cerrado. Ya puedes cerrar esta pestaña.")):d.t==="lab"?pinta(d):d.t==="error"&&($("e").textContent=d.texto)};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);d.t==="adios"?adios?0:(adios=1,document.body.textContent=_("RadioChat está apagado. Ya puedes cerrar esta pestaña.")):d.t==="lab"?pinta(d):d.t==="error"&&($("e").textContent=d.texto)};
  ws.onclose=e=>{if(adios)return;if(e.code===4001){clave=prompt(_("Contraseña de RadioChat"))||"";try{sessionStorage.clave=clave}catch{}}$("e").textContent=_("Sin conexión con el programa");setTimeout(va,1500)}}va();
 </script></body></html>

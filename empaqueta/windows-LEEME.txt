@@ -3,7 +3,7 @@
 [ES] Descomprime la carpeta donde quieras (también en un USB) y abre RadioChat.exe. Se abre en tu navegador.
      Si Windows avisa de que no conoce el programa: "Más información" y "Ejecutar de todas formas".
      Tus mensajes y ajustes quedan en la carpeta "datos", aquí al lado. Para actualizar, consérvala.
-     Para cerrarlo: menú (tres rayas) > Programa > Salir de RadioChat.
+     Para apagarlo: el botón de encendido, arriba, junto al nombre.
 
 [EN] Unzip the folder wherever you like (a USB stick is fine) and open RadioChat.exe. It opens in your browser.
      If Windows says it does not recognise the program: "More info", then "Run anyway".

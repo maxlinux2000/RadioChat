@@ -68,3 +68,7 @@ estaciones y que nunca se transmite. Son mensajes dirigidos normales: se confirm
 - Una orden que no llega en 10 minutos se tira, también en los repetidores por los que pasa.
 - Lo que no evita: que alguien tape una orden mientras la graba y la emita más tarde, si no se ha mandado otra después.
 - **QR:** `radiochat://mando/ESTACIÓN/CLAVE`. Para la propia ESTACIÓN es la clave que obedece; para las demás, la que usan para mandarle.
+
+**Punto al que ir.** `🧭 A IN80DK50NA 1243M ANT 5M`: letra (A o B), localizador de 10 caracteres y, si se saben, altura del terreno en
+metros y altura de la antena sobre el suelo. Es un mensaje normal, y quien no lo entienda ve el localizador. El sitio es el centro de la casilla,
+de unos 20 × 30 m. No dice dónde está quien lo manda: no hay que cambiar su zona.

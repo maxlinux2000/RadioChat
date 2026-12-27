@@ -7,6 +7,11 @@ def sistema(plataforma, **e):
     try:
         import nucleo.sistema as s; importlib.reload(s); return s.carpeta_datos()
     finally: sys.platform = real
+f = (RAIZ / "radiochat.py").read_text("utf8"); assert f.index("\nimport nucleo ") < f.index("\nimport numpy"), "numpy antes de limitar sus hilos: un núcleo entero por hilo"
+import subprocess
+if real.startswith("linux"):
+    e = {k: v for k, v in os.environ.items() if not k.endswith("_NUM_THREADS")}
+    n = int(subprocess.run([sys.executable, "-c", "import radiochat, os; print(len(os.listdir('/proc/self/task')))"], cwd=RAIZ, env=e, capture_output=True, text=True, check=True).stdout); assert n == 1, f"{n} hilos al empezar"
 assert sistema("linux", XDG_DATA_HOME=str(T / "x")) == T / "x/radiochat"
 assert sistema("darwin").parts[-3:] == ("Library", "Application Support", "RadioChat")
 assert sistema("win32", APPDATA=str(T / "app")) == T / "app/RadioChat"

@@ -21,6 +21,7 @@ sprechen direkt miteinander, und wer andere hört, dient als Brücke.
   Handfunkgeräte mit VOX, kompatibel mit der Android-App.
 - **Zwei Funkgeräte gleichzeitig**, zum Beispiel CB und ein PMR-Handfunkgerät, mit einer Brücke, die Nachrichten weitergibt.
 - **Bestätigung und Weiterleitung:** wiederholt Verlorenes, nutzt Zwischenstationen und bewahrt Nachrichten bis zu 72 Stunden auf.
+- **Sichtlinie** zwischen zwei Punkten, mit Geländeprofil. Der gewählte Ort geht per Funk hinaus, und das Handy führt mit einem Kompass hin.
 - **Fernsteuerung**, um deine Repeater per Funk ein- und auszuschalten, auch wenn einer ein Handy ist. Der Schlüssel wird per QR-Code übergeben.
 - **Kontakte**, die sich selbst füllen: direkte Stationen und solche, die über andere erreichbar sind.
 - **Weltkarte mit Maidenhead-Gitter**, die offline funktioniert.
@@ -51,7 +52,7 @@ Die Programme haben keine kommerzielle Signatur, deshalb warnt das System beim e
 - **macOS:** einmal öffnen, dann Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“. Erlaube das Mikrofon: Darüber kommt
   das Audio vom Funkgerät.
 
-Beenden: ☰ → Programm → **RadioChat beenden**. Den Tab zu schließen reicht nicht.
+Ausschalten: der Knopf ⏻ oben neben dem Namen. Den Tab zu schließen reicht nicht.
 
 ### Ohne Funkgerät ausprobieren
 ☰ → Entwicklermodus → **Labor öffnen**: mehrere simulierte Stationen, die miteinander reden. „Als Kette“ zeigt die Weiterleitung.
@@ -117,6 +118,21 @@ Du kannst ihn unbegrenzt oder für 1 bis 24 Stunden ausschalten; danach läuft e
 Befehle gehen wie alles im Klartext, tragen aber einen Code, der nur einmal gilt. Wer sie hört, kann sie weder wiederholen noch neue erfinden.
 Wer den QR-Code sieht, kann steuern: Veröffentliche ihn nicht. Das geht mit RadioChat und Rattlegram, nicht mit JS8Call.
 
+## Sichtlinie
+Unter **Karte → Sichtlinie** setzt du zwei Punkte, A und B, per Tipp auf die Karte oder als Locator, Koordinaten oder Station. Du siehst das
+Geländeprofil, ob freie Sicht besteht und wie viel höher die Antennen müssten. **Zur nächsten Anhöhe** setzt den Punkt auf die höchste Stelle im Umkreis von 500 m.
+
+Beim ersten Mal muss das Gelände des Gebiets geladen werden: etwa 11 MB je Feld von 1° × 1°. Danach geht es ohne Verbindung. Nur das holt RadioChat aus dem
+Internet, und nur wenn du auf Laden drückst.
+
+Mit **A senden an…** schickst du den Ort an eine andere Station. Mit RadioChat für Android öffnet sie die Nachricht, und ein Kompass zeigt Richtung und Entfernung in Luftlinie.
+
+**Sichtbare Gebiete ab A** färbt die Karte um diesen Punkt: grün, gute Sicht; gelb, knappe Sicht; rot, verdeckt. Setz A dorthin, wo du hinkommen musst, und such für B eine grüne Stelle. Es gilt für die
+bei B eingestellte Antennenhöhe: Höher heißt mehr Gebiete. Wie weit deine Leistung reicht, steht dort nicht.
+
+Gebäude und Bäume fehlen in der Rechnung. Sie ist für VHF und UHF gedacht; auf CB kommt die Welle besser um Hindernisse herum und ist oft trotzdem zu hören.
+Gelände: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles) von Mapzen, aus [diesen Quellen](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+
 ## Die drei Modi
 Zwei Schalter wählen sie aus. Der obere ist das Programm, mit dem du sprichst: **RadioChat** oder **JS8Call**. Der untere ist das Sendeprotokoll: **JS8**
 oder **Rattlegram**. JS8Call kennt nur JS8, daher wechselt das Protokoll dann von selbst. RadioChat über JS8 nutzt ein eigenes Format, das JS8Call
@@ -146,7 +162,7 @@ Die Verbindung ist nicht verschlüsselt: Mach sie nicht aus dem Internet erreich
 Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Es baut und testet jede Änderung und
 veröffentlicht eine Version, wenn du einen Tag hochlädst. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
 ```
-git tag v0.15.1 && git push origin v0.15.1
+git tag v0.17.0 && git push origin v0.17.0
 ```
 Aus dem Quellcode unter Debian oder Ubuntu: `bash instalar.sh`, dann `./radiochat`.
 

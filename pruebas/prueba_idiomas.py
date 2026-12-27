@@ -6,7 +6,7 @@ import ast, json, re, sys, pathlib
 from html.parser import HTMLParser
 RAIZ = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(RAIZ))
 # iguales en todas partes, o ejemplos que no se traducen
-IGUAL = {"RadioChat", "30XYZ123", "IN80DK", "RTS", "DTR", "0/128", "ABCD-EFGH-JKLM-NPQR", "Hamlib (rigctld)", "Natural Earth · GeoNames"}
+IGUAL = {"RadioChat", "30XYZ123", "IN80DK", "RTS", "DTR", "0/128", "ABCD-EFGH-JKLM-NPQR", "PMR446", "CB, 27 MHz", "VHF, 145 MHz", "UHF, 433 MHz", "MHz", "Hamlib (rigctld)", "Natural Earth · GeoNames"}
 textos = {}
 def anota(t, donde):
     if t and t not in IGUAL and re.search("[a-zA-Zñáéíóú]{2}", t): textos.setdefault(t, donde)
@@ -35,9 +35,10 @@ def js(t, donde):
 for f in [RAIZ / "radiochat.py", *(RAIZ / "nucleo").glob("*.py"), *(RAIZ / "modos").rglob("*.py")]: python(f)
 for f in (RAIZ / "web").glob("*.html"):
     t = f.read_text("utf8"); Html(f.name).feed(t); js(t, f.name)
-for n in ("mapa.js", "agenda.js", "mando.js", "ordenes.js"):
+for n in ("mapa.js", "agenda.js", "mando.js", "ordenes.js", "punto.js", "vision.js"):
     t = (RAIZ / "web" / n).read_text("utf8"); js(t, n)
-    for x in re.findall(r"innerHTML=`(<canvas.*?|<header.*?)`;", t, re.S): Html(n).feed(x)
+    if n != "vision.js":                          # allí cada texto lleva ya su _()
+      for x in re.findall(r"innerHTML=`(<canvas.*?|<header.*?)`;", t, re.S): Html(n).feed(x)
 if "--lista" in sys.argv:
     en = json.loads((RAIZ / "idiomas/en.json").read_text("utf8")); print("\n".join(t for t in textos if t not in en)); sys.exit()
 mal = 0

@@ -21,6 +21,7 @@ elles, et celles qui en entendent d'autres servent de pont.
   **Rattlegram**, pour talkies avec VOX, compatible avec l'application Android.
 - **Deux radios à la fois**, par exemple la CB et un talkie PMR, avec une passerelle qui transmet les messages de l'une à l'autre.
 - **Confirmation et relais :** il répète ce qui se perd, passe par des stations intermédiaires et conserve les messages jusqu'à 72 heures.
+- **Ligne de vue** entre deux points, avec le profil du terrain. Le site choisi est envoyé par radio, et le téléphone y mène avec une boussole.
 - **Télécommande** pour allumer et éteindre vos répéteurs par radio, même si c'est un téléphone. La clé passe par un code QR.
 - **Carnet** qui se remplit tout seul, avec les stations directes et celles qu'on joint par d'autres.
 - **Carte du monde avec grille Maidenhead**, qui fonctionne hors ligne.
@@ -51,7 +52,7 @@ Les programmes n'ont pas de signature commerciale ; le système vous avertit don
 - **macOS :** ouvrez-le une fois, puis Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ». Autorisez le microphone :
   c'est par là qu'entre l'audio de la radio.
 
-Pour le fermer : ☰ → Programme → **Quitter RadioChat**. Fermer l'onglet ne l'arrête pas.
+Pour l'éteindre : le bouton ⏻, en haut, à côté du nom. Fermer l'onglet ne l'arrête pas.
 
 ### L'essayer sans radio
 ☰ → Mode développeur → **Ouvrir le laboratoire** : plusieurs stations simulées qui se parlent. « En chaîne » montre le relais.
@@ -116,6 +117,21 @@ Vous pouvez l'éteindre sans limite ou de 1 à 24 heures ; il revient alors tout
 Les ordres passent en clair, comme tout le reste, mais avec un code qui ne sert qu'une fois. Qui les entend ne peut ni les répéter ni en inventer.
 Qui voit le QR peut commander : ne le publiez pas. Cela marche avec RadioChat et Rattlegram, pas avec JS8Call.
 
+## Ligne de vue
+Dans **Carte → Ligne de vue**, placez deux points, A et B, en touchant la carte ou en tapant un locator, des coordonnées ou une station. Vous verrez le profil
+du terrain, si la vue est directe et de combien monter les antennes. **Monter au point haut voisin** déplace le point au plus haut à moins de 500 m.
+
+La première fois, il faut télécharger le relief de la zone : environ 11 Mo par carré de 1° × 1°. Ensuite, tout marche hors ligne. C'est la seule chose que RadioChat demande à
+Internet, et seulement quand vous appuyez sur Télécharger.
+
+**Envoyer A à…** envoie le site à une autre station. Avec RadioChat pour Android, elle ouvre le message et une boussole indique la direction et la distance, en ligne droite.
+
+**Zones vues depuis A** colore la carte autour de ce point : vert, bien visible ; jaune, tout juste ; rouge, masqué. Placez A là où vous devez arriver et cherchez un endroit vert pour B. Cela vaut pour
+la hauteur d'antenne indiquée pour B : plus haute, elle ouvre plus de zones. La portée de votre puissance n'est pas indiquée.
+
+Le calcul ignore bâtiments et arbres. Il est fait pour la VHF et l'UHF ; en CB l'onde contourne mieux les obstacles et peut passer même si la ligne est coupée.
+Relief : [Terrain Tiles](https://registry.opendata.aws/terrain-tiles), de Mapzen, avec [ces sources](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+
 ## Les trois modes
 Deux interrupteurs les choisissent. Celui du haut est le programme avec lequel vous parlez : **RadioChat** ou **JS8Call**. Celui du bas, le protocole
 d'émission : **JS8** ou **Rattlegram**. JS8Call n'a que JS8 : en le choisissant, le protocole change tout seul. RadioChat en JS8 utilise son propre
@@ -145,7 +161,7 @@ La connexion n'est pas chiffrée : ne l'exposez pas à Internet. `--help` affich
 Le résultat se trouve dans `salida/`. Sur GitHub, `.github/workflows/paquetes.yml` fait tout : il compile et teste chaque changement, et
 publie une version quand vous envoyez une étiquette. Elle doit correspondre à `VERSION` dans `nucleo/comun.py` :
 ```
-git tag v0.15.1 && git push origin v0.15.1
+git tag v0.17.0 && git push origin v0.17.0
 ```
 Pour l'utiliser depuis le code sous Debian ou Ubuntu : `bash instalar.sh`, puis `./radiochat`.
 

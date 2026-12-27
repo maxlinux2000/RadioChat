@@ -14,6 +14,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 from urllib.parse import urlsplit
+import nucleo                                     # el primero: limita los hilos de numpy, y tiene que ser antes de cargarlo
 import numpy as np
 from aiohttp import WSMsgType, web
 from nucleo.audio import CanalSimulado
@@ -21,12 +22,13 @@ from nucleo.comun import VERSION
 from nucleo.estacion import MODOS, Estacion, Parado, valida_config
 from nucleo.idioma import IDIOMAS, TEXTOS, _, del_sistema, traduce
 from nucleo import escritorio
+from nucleo.relieve import Relieve
 from nucleo.vigia import vigila
 from nucleo.sistema import EMPAQUETADO, LINUX, MAC, RECURSOS, aviso_grave, carpeta_datos
 
 AQUI = RECURSOS
 PUERTO = 8073
-WEB = ("mapa.js", "agenda.js", "mando.js", "ordenes.js", "qr.js", "tema.js", "idioma.js", "icono.svg")
+WEB = ("mapa.js", "agenda.js", "mando.js", "ordenes.js", "qr.js", "punto.js", "los.js", "vision.js", "tema.js", "idioma.js", "icono.svg")
 LOCALES = ("127.0.0.1", "localhost", "::1")
 ZONAS = ("IN80DK", "IN80FL", "IN80HM", "IN80JN", "IN80LO", "IN80NP")
 
@@ -176,6 +178,7 @@ class Servidor:
     def __init__(self, a):
         self.host, self.puerto, self.clave = a.host, a.puerto, a.clave
         self.radio = None if a.dev else SalaEstacion(a.datos)
+        self.relieve, self.calculo = Relieve(Path(a.datos) / "relieve"), asyncio.Lock()
         self.lab = Laboratorio(Path(a.datos) / "laboratorio")
         self.bucle, self.fin, self.url, self.sin_empezar = None, None, "", False
         self.saliendo = False
@@ -209,6 +212,56 @@ class Servidor:
         tipo = "text/plain; charset=utf-8" if nombre.endswith("txt") else "application/octet-stream"
         return web.Response(body=await asyncio.to_thread(f.read_bytes),
                             headers={"Content-Encoding": "gzip", "Content-Type": tipo, "Cache-Control": "max-age=86400"})
+
+    async def terreno(self, req):
+        """Línea de visión: perfiles, altos y descarga del relieve."""
+        if not self.permitido(req) or self.clave_mala(req):
+            raise web.HTTPForbidden()
+        r, q, i = self.relieve, req.match_info["q"], self.idioma(req)
+
+        def punto(n):
+            la, lo = map(float, req.query[n].split(","))
+            if not (-85 <= la <= 85 and -180 <= lo <= 180):
+                raise ValueError(_("Coordenadas no válidas"))
+            return la, lo
+        try:
+            if req.method == "POST":
+                if q == "baja":
+                    await asyncio.to_thread(r.baja, [str(c) for c in await req.json()])
+                elif q == "cancela":
+                    r.cancela()
+                elif q == "borra":
+                    await asyncio.to_thread(r.borra)
+                else:
+                    raise web.HTTPNotFound()
+                return web.json_response(traduce(r.estado(), i))
+            if q == "estado":
+                d = r.estado()
+            elif q == "perfil":
+                d = await asyncio.to_thread(r.perfil, punto("a"), punto("b"))
+            elif q == "cobertura":
+                ha, hb, f, km = (float(req.query[k]) for k in ("ha", "hb", "f", "km"))
+                if not (0 <= ha <= 500 and 0 <= hb <= 500 and 1 <= f <= 10000 and 1 <= km <= 100):
+                    raise ValueError(_("Hay una opción no válida"))
+                async with self.calculo:          # de una en una: ocupa un núcleo un par de segundos
+                    d = await asyncio.to_thread(r.cobertura, punto("p"), ha, hb, f, km)
+            elif q == "cima":
+                d = await asyncio.to_thread(r.cima, *punto("p"))
+            else:
+                raise web.HTTPNotFound()
+            return web.json_response(traduce(d, i))
+        except (ValueError, KeyError, OSError) as e:
+            t = e.args[0] if type(e) is ValueError and e.args else str(e)
+            return web.json_response(traduce(dict(error=t), i), status=400)
+
+    async def sombra(self, req):
+        if not self.permitido(req) or self.clave_mala(req):
+            raise web.HTTPForbidden()
+        z, x, y = (int(req.match_info[k]) for k in "zxy")
+        if not 7 <= z <= 15 or max(x, y) >= 2 ** z:
+            raise web.HTTPNotFound()
+        b = await asyncio.to_thread(self.relieve.sombra, z, x, y)
+        return web.Response(body=b, content_type="image/png", headers={"Cache-Control": "no-store"}) if b else web.Response(status=204)
 
     @staticmethod
     def idioma(req):
@@ -326,7 +379,8 @@ class Servidor:
         app = web.Application(client_max_size=8 * 1024 ** 2)
         app.add_routes([web.get("/", self.chat), web.get("/ws", self.ws), web.get("/version", self.quien),
                         web.post("/cierra", self.cierra),
-                        web.get("/web/{f}", self.recurso), web.get("/mapa/{f}", self.recurso), web.get("/fondo", self.fondo),
+                        web.get("/web/{f}", self.recurso), web.get("/mapa/{f}", self.recurso), web.get("/relieve/{q}", self.terreno), web.post("/relieve/{q}", self.terreno),
+                        web.get(r"/relieve/{z:\d+}/{x:\d+}/{y:\d+}.png", self.sombra), web.get("/fondo", self.fondo),
                         web.post("/fondo", self.fondo), web.get(r"/dev/{s:\d}/fondo", self.fondo),
                         web.post(r"/dev/{s:\d}/fondo", self.fondo),
                         web.get("/dev/", self.taller), web.get("/dev/ws", self.ws),
@@ -353,6 +407,10 @@ class Servidor:
                 except (NotImplementedError, RuntimeError, ValueError):      # Windows, o fuera del hilo principal
                     pass
             await self.fin.wait()
+            # si algo no se deja cerrar (el sistema de audio, por ejemplo), se acaba igual: apagado es apagado
+            fuerza = threading.Timer(8, os._exit, (0,))
+            fuerza.daemon = True
+            fuerza.start()
         finally:                                  # deja siempre la emisora en recepción
             async with self.lab.cerrojo:
                 await self.lab._para()

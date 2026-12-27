@@ -1,0 +1,25 @@
+PENDIENTE  (RadioChat y RadioChat-Android)
+==========================================
+
+Procesos
+--------
+[ ] Mejorar la detección de procesos dependientes de RadioChat y matarlos si se lanza otro proceso.
+    Ahora, al abrir otra versión, se le pide a la que ya está abierta que se cierre. Falta:
+    - Si la abierta está colgada y no contesta, buscar su proceso y matarlo.
+    - Guardar en la carpeta de datos el número de proceso, y comprobar que sigue siendo RadioChat antes de matarlo.
+    - Que el proceso se llame «radiochat», y no «python3», en ps y en el monitor del sistema.
+    - En el AppImage, que al matar el proceso «RadioChat-…» acabe también el «python3» que maneja la radio.
+    - Cuidado: el navegador puede figurar como hijo de RadioChat. No hay que matarlo.
+
+Línea de visión
+---------------
+[x] Ordenador (0.16.0): cálculo, perfil, sombreado, descarga del relieve y envío del punto al móvil.
+[x] Android (0.6.0): brújula hasta el punto. El cálculo se queda en el ordenador.
+[x] Ordenador (0.17.0): zonas que se ven desde un punto, en verde, amarillo y rojo sobre el mapa.
+[ ] Zonas desde varios repetidores a la vez, para ver qué huecos quedan.
+
+Por probar en un móvil real
+---------------------------
+[ ] Arrancar con el móvil, tras reiniciarlo.
+[ ] La brújula: rumbo correcto con el móvil tumbado y de pie, y cuánto la desvía el walkie.
+[ ] Descargar el relieve de verdad: solo se ha probado con un servidor de mentira.
