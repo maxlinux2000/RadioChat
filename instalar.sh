@@ -12,10 +12,13 @@ fi
 if [ "$1" != "--sin-apt" ]; then
     $S apt-get update
     $S apt-get install -y python3 python3-venv libportaudio2
-    bash empaqueta/permisos-usb.sh
+    bash empaqueta/permisos-usb.sh            # la regla de udev y el grupo dialout
 fi
-/usr/bin/python3 -m venv entorno
-entorno/bin/pip install --quiet --upgrade -r requirements.txt
+# El entorno lleva dentro la ruta y la versión de Python con que se creó. Si ya no valen, se rehace.
+if ! /usr/bin/python3 -m venv entorno || ! entorno/bin/python -m pip --version >/dev/null 2>&1; then
+    /usr/bin/python3 -m venv --clear entorno
+fi
+entorno/bin/python -m pip install --quiet --upgrade -r requirements.txt       # «-m pip» funciona aunque se haya movido la carpeta
 cat > radiochat <<'R'
 #!/bin/bash
 aqui="$(dirname "$(readlink -f "$0")")"
@@ -28,3 +31,5 @@ printf '[Desktop Entry]\nType=Application\nName=RadioChat\nGenericName=Radio cha
 echo
 echo "Listo. Para abrir RadioChat:            ./radiochat"
 echo "Para probarlo sin emisora, 4 sesiones: ./radiochat --dev 4"
+echo
+bash empaqueta/permisos-usb.sh --sesion       # se repite aquí, porque arriba se pierde entre tanto texto

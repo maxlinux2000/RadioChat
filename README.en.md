@@ -101,7 +101,11 @@ crossed a bridge does not cross again. JS8Call takes 1 to 3 minutes per message:
 > On PMR446 many countries do not allow data, or base stations and repeaters. Check your rules before using the bridge there.
 
 ## The three modes
-| | RadioChat | JS8Call | Rattlegram |
+Two switches choose them. The upper one is the program you talk to: **RadioChat** or **JS8Call**. The lower one is the protocol used on air: **JS8** or
+**Rattlegram**. JS8Call only has JS8, so choosing it changes the protocol by itself. RadioChat over JS8 uses its own format, which JS8Call does not
+understand.
+
+| | RadioChat JS8 | JS8Call | RadioChat Rattlegram |
 |---|---|---|---|
 | Talks to | Other RadioChat stations | Original JS8Call, and RadioChat in this mode | Other RadioChat stations and the Rattlegram app |
 | 128 characters | About 8 s | 1 to 3 min | Under 2 s |
@@ -125,7 +129,7 @@ The connection is not encrypted: do not expose it to the Internet. `--help` list
 The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: it builds and tests every change, and publishes a
 release when you push a tag. The tag must match `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.12.0 && git push origin v0.12.0
+git tag v0.14.1 && git push origin v0.14.1
 ```
 To run it from source on Debian or Ubuntu: `bash instalar.sh`, then `./radiochat`.
 

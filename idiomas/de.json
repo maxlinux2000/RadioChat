@@ -336,5 +336,8 @@
  "Elige las dos tarjetas de audio de la segunda radio, la de entrada y la de salida": "Wähle beide Soundkarten des zweiten Funkgeräts, Eingang und Ausgang",
  "Repetidor": "Relais",
  "Repite para todos lo que oye. Es para una estación en un sitio alto: con una por zona basta.": "Wiederholt für alle, was sie hört. Für eine Station an einem hohen Ort: Eine pro Gebiet genügt.",
- "repetidor": "Relais"
+ "repetidor": "Relais",
+ "Protocolo": "Protokoll",
+ "Sigue abierto RadioChat {v}, y este es el {n}. Ciérralo y vuelve a abrir este.": "RadioChat {v} ist noch offen, dies ist {n}. Schließe es und öffne dieses erneut.",
+ "Posición enviada a las {h}": "Position gesendet um {h}"
 }

@@ -20,6 +20,7 @@ from modos.base import Ajuste, Modo
 class Pitido(Modo):
     clave = "pitido"            # corta y para siempre: se guarda en la base de datos
     nombre = "Pitido"           # lo que se lee en el interruptor
+    # programa, protocolo = "RadioChat", "Pitido"     para que salga como un protocolo más de RadioChat, en el interruptor de abajo
     descripcion = "Ejemplo: manda un tono de un segundo"
     ajustes = [Ajuste("tono", "Tono (Hz)", 1000, "numero", minimo=500, maximo=2500)]
 

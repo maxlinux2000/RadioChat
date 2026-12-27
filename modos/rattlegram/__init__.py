@@ -30,6 +30,7 @@ def _ref(n):
 
 class ModoRattlegram(Modo):
     clave, nombre, orden = "rattlegram", "Rattlegram", 30
+    programa, protocolo = "RadioChat", "Rattlegram"
     descripcion = _("Ráfagas de un segundo para walkies con VOX. Compatible con la app Rattlegram de Android")
     velocidades = [SimpleNamespace(clave="ratt", nombre="Rattlegram"), SimpleNamespace(clave="app", nombre="Rattlegram")]
     anuncio_al_empezar = True

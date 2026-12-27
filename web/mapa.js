@@ -4,17 +4,17 @@
 const Mapa=(()=>{
 const A=65,L=n=>String.fromCharCode(A+n);
 // niveles: ancho y alto de la casilla en grados
-const NIVEL=[[20,10],[2,1],[1/12,1/24],[1/120,1/240]];
+const NIVEL=[[20,10],[2,1],[1/12,1/24],[1/120,1/240],[1/2880,1/5760]];
 const lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 const X=lon=>(lon+180)/360,Y=lat=>{const s=Math.sin(lim(lat,-85.05,85.05)*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
 const LON=x=>x*360-180,LAT=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
-/* Localizador de un punto con 2, 4, 6 u 8 caracteres */
+/* Localizador de un punto con 2, 4, 6, 8 o 10 caracteres */
 function loc(lat,lon,n=6){let x=(((lon+180)%360)+360)%360,y=lim(lat+90,0,179.999999),s=L(Math.floor(x/20))+L(Math.floor(y/10));
  x%=20;y%=10;if(n>2)s+=Math.floor(x/2)+""+Math.floor(y);x%=2;y%=1;if(n>4)s+=L(Math.floor(x*12+1e-9))+L(Math.floor(y*24+1e-9));
- x=(x*12)%1;y=(y*24)%1;if(n>6)s+=Math.min(9,Math.floor(x*10+1e-7))+""+Math.min(9,Math.floor(y*10+1e-7));return s}
+ x=(x*12)%1;y=(y*24)%1;if(n>6)s+=Math.min(9,Math.floor(x*10+1e-7))+""+Math.min(9,Math.floor(y*10+1e-7));if(n>8){x=(x*10)%1;y=(y*10)%1;s+=L(Math.min(23,Math.floor(x*24+1e-6)))+L(Math.min(23,Math.floor(y*24+1e-6)))}return s}
 /* Casilla de un localizador: {lat,lon: esquina suroeste, an, al} */
-function casilla(g){g=g.toUpperCase();if(!/^[A-R]{2}(\d{2}([A-X]{2}(\d{2})?)?)?$/.test(g))return null;const c=i=>g.charCodeAt(i)-A;
- let lon=c(0)*20-180,lat=c(1)*10-90,k=0;if(g.length>2){lon+=+g[2]*2;lat+=+g[3];k=1}if(g.length>4){lon+=c(4)/12;lat+=c(5)/24;k=2}if(g.length>6){lon+=+g[6]/120;lat+=+g[7]/240;k=3}
+function casilla(g){g=g.toUpperCase();if(!/^[A-R]{2}(\d{2}([A-X]{2}(\d{2}([A-X]{2})?)?)?)?$/.test(g))return null;const c=i=>g.charCodeAt(i)-A;
+ let lon=c(0)*20-180,lat=c(1)*10-90,k=0;if(g.length>2){lon+=+g[2]*2;lat+=+g[3];k=1}if(g.length>4){lon+=c(4)/12;lat+=c(5)/24;k=2}if(g.length>6){lon+=+g[6]/120;lat+=+g[7]/240;k=3}if(g.length>8){lon+=c(8)/2880;lat+=c(9)/5760;k=4}
  return{lat,lon,an:NIVEL[k][0],al:NIVEL[k][1]}}
 const centro=g=>{const c=casilla(g);return c&&[c.lat+c.al/2,c.lon+c.an/2]};
 function rumbo([a,b],[c,d]){const r=Math.PI/180;a*=r;b*=r;c*=r;d*=r;const h=Math.sin((c-a)/2)**2+Math.cos(a)*Math.cos(c)*Math.sin((d-b)/2)**2;
@@ -31,7 +31,7 @@ function lee(b){const u=new Uint8Array(b);if(String.fromCharCode(...u.subarray(0
  const n=vi(),capas=[];for(let i=0;i<n;i++){vi();const m=vi(),P=[];for(let j=0;j<m;j++){const nivel=vi(),na=vi(),r=[];let a=9,b2=9,c=-9,d=-9;
   for(let k=0;k<na;k++){const q=vi(),f=new Float64Array(q*2);let x=0,y=0;for(let t=0;t<q;t++){x+=zz();y+=zz();const X1=X(x/2000),Y1=Y(y/2000);f[2*t]=X1;f[2*t+1]=Y1;if(X1<a)a=X1;if(X1>c)c=X1;if(Y1<b2)b2=Y1;if(Y1>d)d=Y1}r.push(f)}
   P.push({nivel,r,a,b:b2,c,d})}capas.push(P)}return capas}
-async function datos(){const[m,t]=await Promise.all(["mundo.bin","lugares.txt"].map(async f=>{const r=await fetch("/mapa/"+f);if(!r.ok)throw Error(_("faltan los datos del mapa"));return f.endsWith("bin")?r.arrayBuffer():r.text()}));
+async function datos(){const[m,t]=await Promise.all(["mundo.bin","lugares.txt"].map(async f=>{const r=await fetch((window.MAPA_DATOS||"/mapa/")+f);if(!r.ok)throw Error(_("faltan los datos del mapa"));return f.endsWith("bin")?r.arrayBuffer():r.text()}));
  const l=t.split("\n");paises=JSON.parse(l[0]).map(([n,a,b,k])=>({n:n[Idioma.indice],x:X(b),y:Y(a),k}));
  lugares=l.slice(1).filter(Boolean).map(s=>{const[n,a,b,h,c]=s.split("\t");return{n,lat:a/1000,lon:b/1000,x:X(b/1000),y:Y(a/1000),h:+h,c:+c}});D=lee(m)}
 
@@ -121,7 +121,7 @@ function toca(x,y){for(const h of[...hits].reverse())if(x>=h[0]&&x<=h[0]+h[2]&&y
  const b=v.y+(y-H/2)/esc();if(b<0||b>1)return;ficha(loc(LAT(b),LON(v.x+(x-W/2)/esc()),v.z>=12.2?8:6))}
 const plano=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function busca(ir){const t=$m("busca").value.trim(),r=$m("res"),out=[];r.replaceChildren();if(!t){r.hidden=true;return}
- const c=casilla(t);if(c)out.push([t.toUpperCase(),_("Localizador"),()=>{const g=t.toUpperCase();va(c.lat+c.al/2,c.lon+c.an/2,[3.5,7.2,11.6,14.6][g.length/2-1]);if(g.length>=6)ficha(g);else{sel=g;repinta()}}]);
+ const c=casilla(t);if(c)out.push([t.toUpperCase(),_("Localizador"),()=>{const g=t.toUpperCase();va(c.lat+c.al/2,c.lon+c.an/2,[3.5,7.2,11.6,14.6,15][g.length/2-1]);if(g.length>=6)ficha(g);else{sel=g;repinta()}}]);
  const q=plano(t);for(const e of o.estaciones||[])if(plano(e.nombre+" "+(e.nota||"")).includes(q))out.push([e.nombre,_("Estación"),()=>{const p=centro(e.zona);va(p[0],p[1],9);ficha(e.zona,e)}]);
  if(q.length>1){const ini=[],med=[];for(const l of lugares){const n=l.p??=plano(l.n);if(n.startsWith(q))ini.push(l);else if(med.length<6&&n.includes(q))med.push(l);if(ini.length>7)break}
   for(const l of[...ini,...med].slice(0,8)){const g=loc(l.lat,l.lon);out.push([l.n,g,()=>{va(l.lat,l.lon,10.5);ficha(g)}])}}
@@ -155,6 +155,6 @@ let antes;
 function cierra(){if(document.fullscreenElement)document.exitFullscreen();caja.hidden=true;antes?.focus?.()}
 /* op: yo, zona, estaciones [{nombre,nota,zona,clase: directa|indirecta|sin,vias,detalle}], ver: nombre, abre(nombre), pon(zona), elige(zona) */
 async function abre(op){const primera=!caja;if(primera)monta();antes=document.activeElement;o=op;sel=null;$m("ficha").hidden=true;caja.hidden=false;tamano();leyenda();
- const p=o.zona&&centro(o.zona);if(primera&&p)va(p[0],p[1],7.4);else if(o.elige&&p)va(p[0],p[1],10.5);const ve=o.ver&&(o.estaciones||[]).find(e=>e.nombre===o.ver);if(ve){const q=centro(ve.zona);va(q[0],q[1],9)}cv.focus({preventScroll:true});
+ const p=o.zona&&centro(o.zona);if(primera&&p)va(p[0],p[1],7.4);else if(o.elige&&p)va(p[0],p[1],10.5);const ve=o.ver&&(o.estaciones||[]).find(e=>e.nombre===o.ver);if(ve){const q=centro(ve.zona);va(q[0],q[1],ve.zona.length>6?14:9)}cv.focus({preventScroll:true});
  if(!D){try{await(carga??=datos());$m("esp").hidden=true}catch(e){carga=null;$m("esp").textContent=_("No se pudo cargar el mapa: {e}",{e:e.message})}}if(ve)ficha(ve.zona,ve);repinta()}
-return{abre,actualiza:x=>{if(caja&&!caja.hidden){Object.assign(o,x);leyenda();repinta()}},loc,casilla,centro,rumbo,_v:()=>v,_va:va}})();
+return{abre,cierra,abierto:()=>!!caja&&!caja.hidden,listo:()=>D?lugares.length:0,actualiza:x=>{if(caja&&!caja.hidden){Object.assign(o,x);leyenda();repinta()}},loc,casilla,centro,rumbo,_v:()=>v,_va:va}})();

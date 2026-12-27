@@ -105,7 +105,11 @@ bleibt ein Teil liegen.
 > Auf PMR446 sind in vielen Ländern weder Daten noch Feststationen oder Relais erlaubt. Prüfe die Vorschriften, bevor du dort die Brücke nutzt.
 
 ## Die drei Modi
-| | RadioChat | JS8Call | Rattlegram |
+Zwei Schalter wählen sie aus. Der obere ist das Programm, mit dem du sprichst: **RadioChat** oder **JS8Call**. Der untere ist das Sendeprotokoll: **JS8**
+oder **Rattlegram**. JS8Call kennt nur JS8, daher wechselt das Protokoll dann von selbst. RadioChat über JS8 nutzt ein eigenes Format, das JS8Call
+nicht versteht.
+
+| | RadioChat JS8 | JS8Call | RadioChat Rattlegram |
 |---|---|---|---|
 | Spricht mit | Anderen RadioChat-Stationen | Originalem JS8Call und RadioChat in diesem Modus | Anderen RadioChat-Stationen und der App Rattlegram |
 | 128 Zeichen | Etwa 8 s | 1 bis 3 min | Unter 2 s |
@@ -129,7 +133,7 @@ Die Verbindung ist nicht verschlüsselt: Mach sie nicht aus dem Internet erreich
 Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Es baut und testet jede Änderung und
 veröffentlicht eine Version, wenn du einen Tag hochlädst. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
 ```
-git tag v0.12.0 && git push origin v0.12.0
+git tag v0.14.1 && git push origin v0.14.1
 ```
 Aus dem Quellcode unter Debian oder Ubuntu: `bash instalar.sh`, dann `./radiochat`.
 

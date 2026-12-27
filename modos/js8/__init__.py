@@ -26,6 +26,7 @@ CRUDAS = ("QUERY ", "MSG TO:", ">")
 
 class ModoJS8(Modo):
     clave, nombre, orden = "js8", "JS8Call", 20
+    programa, protocolo = "JS8Call", "JS8"
     descripcion = _("Compatible con el programa JS8Call original. Lento, en mayúsculas")
     velocidades = VELOCIDADES
     ajustes = [

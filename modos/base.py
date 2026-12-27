@@ -33,6 +33,8 @@ class Ajuste:
 class Modo:
     clave = ""                                    # corta y fija: queda en la base de datos
     nombre = ""                                   # lo que se lee en el interruptor
+    programa = ""                                 # interruptor de arriba: con quién se habla. Si no se pone, el nombre
+    protocolo = ""                                # interruptor de abajo: cómo se transmite
     descripcion = ""
     orden = 100                                   # posición en el interruptor
     velocidades = []                              # objetos con .clave y .nombre
@@ -134,5 +136,6 @@ class Modo:
 
     def ficha(self):
         return dict(clave=self.clave, nombre=self.nombre, descripcion=self.descripcion,
+                    programa=self.programa or self.nombre, protocolo=self.protocolo,
                     velocidades=[dict(clave=v.clave, nombre=v.nombre) for v in self.velocidades],
                     ajustes=[asdict(a) for a in self.ajustes if not a.oculto], preguntas=self.preguntas)

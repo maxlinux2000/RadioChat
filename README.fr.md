@@ -104,7 +104,11 @@ le talkie a beaucoup de trafic, une partie ne passera pas.
 > En PMR446, beaucoup de pays n'autorisent ni les données, ni les stations fixes ou les relais. Vérifiez vos règles avant d'y utiliser la passerelle.
 
 ## Les trois modes
-| | RadioChat | JS8Call | Rattlegram |
+Deux interrupteurs les choisissent. Celui du haut est le programme avec lequel vous parlez : **RadioChat** ou **JS8Call**. Celui du bas, le protocole
+d'émission : **JS8** ou **Rattlegram**. JS8Call n'a que JS8 : en le choisissant, le protocole change tout seul. RadioChat en JS8 utilise son propre
+format, que JS8Call ne comprend pas.
+
+| | RadioChat JS8 | JS8Call | RadioChat Rattlegram |
 |---|---|---|---|
 | Parle avec | D'autres RadioChat | JS8Call original et RadioChat dans ce mode | D'autres RadioChat et l'application Rattlegram |
 | 128 caractères | Environ 8 s | De 1 à 3 min | Moins de 2 s |
@@ -128,7 +132,7 @@ La connexion n'est pas chiffrée : ne l'exposez pas à Internet. `--help` affich
 Le résultat se trouve dans `salida/`. Sur GitHub, `.github/workflows/paquetes.yml` fait tout : il compile et teste chaque changement, et
 publie une version quand vous envoyez une étiquette. Elle doit correspondre à `VERSION` dans `nucleo/comun.py` :
 ```
-git tag v0.12.0 && git push origin v0.12.0
+git tag v0.14.1 && git push origin v0.14.1
 ```
 Pour l'utiliser depuis le code sous Debian ou Ubuntu : `bash instalar.sh`, puis `./radiochat`.
 

@@ -101,7 +101,11 @@ puente no vuelve a cruzar. JS8Call tarda de 1 a 3 minutos por mensaje: si el wal
 > En PMR446 muchos países no admiten datos, ni estaciones fijas o repetidores. Consulta tu normativa antes de usar el puente ahí.
 
 ## Los tres modos
-| | RadioChat | JS8Call | Rattlegram |
+Se eligen con dos interruptores. El de arriba es el programa con el que hablas: **RadioChat** o **JS8Call**. El de abajo, el protocolo con el que se
+transmite: **JS8** o **Rattlegram**. JS8Call solo tiene JS8, así que al elegirlo el protocolo cambia solo. RadioChat con JS8 usa su propio formato,
+que JS8Call no entiende.
+
+| | RadioChat JS8 | JS8Call | RadioChat Rattlegram |
 |---|---|---|---|
 | Habla con | Otros RadioChat | JS8Call original y RadioChat en este modo | Otros RadioChat y la app Rattlegram |
 | 128 caracteres | Unos 8 s | De 1 a 3 min | Menos de 2 s |
@@ -125,7 +129,7 @@ La conexión no va cifrada: no la expongas a Internet. `--help` muestra las dem�
 El resultado queda en `salida/`. En GitHub lo hace todo `.github/workflows/paquetes.yml`: con cada cambio compila y prueba, y al subir
 una etiqueta publica la versión. La etiqueta debe coincidir con `VERSION` en `nucleo/comun.py`:
 ```
-git tag v0.12.0 && git push origin v0.12.0
+git tag v0.14.1 && git push origin v0.14.1
 ```
 Para usarlo desde el código en Debian o Ubuntu: `bash instalar.sh` y `./radiochat`.
 

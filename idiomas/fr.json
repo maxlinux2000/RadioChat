@@ -336,5 +336,8 @@
  "Elige las dos tarjetas de audio de la segunda radio, la de entrada y la de salida": "Choisissez les deux cartes son de la deuxième radio, l'entrée et la sortie",
  "Repetidor": "Répéteur",
  "Repite para todos lo que oye. Es para una estación en un sitio alto: con una por zona basta.": "Répète pour tous ce qu'elle entend. Pour une station sur un point haut : une par zone suffit.",
- "repetidor": "répéteur"
+ "repetidor": "répéteur",
+ "Protocolo": "Protocole",
+ "Sigue abierto RadioChat {v}, y este es el {n}. Ciérralo y vuelve a abrir este.": "RadioChat {v} est encore ouvert, et ceci est le {n}. Fermez-le et rouvrez celui-ci.",
+ "Posición enviada a las {h}": "Position envoyée à {h}"
 }

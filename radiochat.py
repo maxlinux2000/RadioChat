@@ -208,6 +208,13 @@ class Servidor:
         """Para que una segunda apertura del programa sepa que ya hay uno."""
         return web.json_response(dict(programa="RadioChat", version=VERSION, dev=not self.radio))
 
+    async def cierra(self, r):
+        """Lo pide una versión distinta al abrirse. La cabecera impide que lo haga una página web cualquiera."""
+        if r.headers.get("X-RadioChat") != "cierra" or r.remote not in ("127.0.0.1", "::1"):
+            raise web.HTTPForbidden()
+        self.fin.set()
+        return web.Response(text="ok")
+
     # -------------------------------------------------------- abrir y cerrar
     def abre_pagina(self):
         if LINUX:                                 # en otro hilo: puede tardar, y aquí se atiende la radio
@@ -307,6 +314,7 @@ class Servidor:
     async def corre(self, a):
         app = web.Application(client_max_size=8 * 1024 ** 2)
         app.add_routes([web.get("/", self.chat), web.get("/ws", self.ws), web.get("/version", self.quien),
+                        web.post("/cierra", self.cierra),
                         web.get("/web/{f}", self.recurso), web.get("/mapa/{f}", self.recurso), web.get("/fondo", self.fondo),
                         web.post("/fondo", self.fondo), web.get(r"/dev/{s:\d}/fondo", self.fondo),
                         web.post(r"/dev/{s:\d}/fondo", self.fondo),
@@ -349,6 +357,18 @@ class Servidor:
                 return False
             except OSError:
                 q = await asyncio.to_thread(_quien_hay, f"http://{casa}:{p}/version")
+                if q and q.get("version") != VERSION:
+                    # sigue abierta otra versión: cerrar la pestaña no la cierra. Se le pide que se quite; las viejas no saben
+                    if await asyncio.to_thread(_pide_que_cierre, f"http://{casa}:{p}/cierra"):
+                        for __ in range(40):
+                            await asyncio.sleep(0.25)
+                            try:
+                                await web.TCPSite(runner, self.host, p).start()
+                                return False
+                            except OSError:
+                                pass
+                    print(_("Sigue abierto RadioChat {v}, y este es el {n}. Ciérralo y vuelve a abrir este.", v=q.get("version", "?"), n=VERSION)
+                          .en(del_sistema()), file=sys.stderr, flush=True)
                 if q and bool(q.get("dev")) == bool(a.dev):
                     print("RadioChat:", self.url, flush=True)
                     if not a.sin_navegador:
@@ -357,6 +377,15 @@ class Servidor:
                     return True
         raise SystemExit(_("No se puede usar el puerto {p}: lo ocupa otro programa. Prueba con --puerto 8090",
                            p=self.puerto or PUERTO).en(del_sistema()))
+
+
+def _pide_que_cierre(url):
+    try:
+        p = urllib.request.Request(url, data=b"", headers={"X-RadioChat": "cierra"})
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(p, timeout=3) as r:
+            return r.status == 200
+    except (OSError, ValueError):
+        return False
 
 
 def _quien_hay(url):

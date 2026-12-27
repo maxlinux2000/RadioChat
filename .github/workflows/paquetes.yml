@@ -1,6 +1,6 @@
 # Compila RadioChat para Linux, Windows y macOS.
 #  - En cada cambio de la rama principal o pull request: prueba y deja los paquetes en la página de la ejecución.
-#  - Al subir una etiqueta como v0.12.0: además publica una versión en Releases con todos los archivos.
+#  - Al subir una etiqueta como v0.14.1: además publica una versión en Releases con todos los archivos.
 name: Paquetes
 
 on:

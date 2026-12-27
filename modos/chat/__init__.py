@@ -14,7 +14,8 @@ INTENTOS = 4          # por tanda; después el mensaje queda en espera
 
 
 class ModoChat(Modo):
-    clave, nombre, orden = "chat", "RadioChat", 10
+    clave, nombre, orden = "chat", "RadioChat JS8", 10
+    programa, protocolo = "RadioChat", "JS8"
     descripcion = _("Rápido: repite lo perdido, reenvía y guarda. Solo con otros RadioChat")
     velocidades = VELOCIDADES
     anuncio_al_empezar = True
