@@ -214,7 +214,7 @@ class ModoJS8(Modo):
             if self.est.puente.cruza(self, m["de"], q[1], q[2].removeprefix("MSG "), "relevo"):
                 return
         if q and indicativo_valido(q[1]) and q[1] != self.est.yo:
-            if self.activo and self.est.cfg["reenvio"]:
+            if self.activo and self.est.reenvia:
                 self._responde([q[1]], f">{q[2]} *DE* {m['de']}", m["t"], oculto=True)
             return
         # cada relevo añade el suyo al final: el autor es el primero

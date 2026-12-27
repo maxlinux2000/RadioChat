@@ -13,6 +13,7 @@ import modos
 from .audio import huella_tarjetas, lista_dispositivos
 from .comun import MAX_NOTA, MAX_TEXTO, RE_LOCALIZADOR, TODOS, VERSION, VIGENCIA, distancia_km, grupo_valido, indicativo_valido
 from .idioma import _
+from .mando import Mando
 from .puente import Puente
 from .radio import Parado, Radio  # noqa: F401  (Parado lo usa radiochat.py)
 
@@ -24,7 +25,8 @@ RADIO = dict(audio_e="", audio_s="", nivel=50, ptt="vox", ptt_puerto="", ptt_lin
 RADIO2 = {**RADIO, "previo_ms": 600, "activa": 0, "red": "rattlegram"}
 POR_DEFECTO = dict(**RADIO, indicativo="", localizador="", info="", grupos="", red1="", puente=0,
                    anuncio_min=15, reenvio=1, contesta=1, caduca_h=72, red=MODOS[0].clave,
-                   fondo="radio", fondo_v=0)       # fondo de las conversaciones; fondo_v > 0: hay imagen propia
+                   fondo="radio", fondo_v=0,
+                   mando="", mando_n=0, parado=0, llaves={})       # fondo de las conversaciones; fondo_v > 0: hay imagen propia
 
 
 def completa_config(c):
@@ -145,7 +147,7 @@ class Estacion:
         self.tareas = set()
         self.radios = [Radio(self, 0)]
         self.modos = {m.clave: m(self.radios[0]) for m in MODOS}
-        self.puente = Puente(self)
+        self.puente, self.mando = Puente(self), Mando(self)
         self._reparte()
 
     def __getattr__(self, nombre):
@@ -182,6 +184,11 @@ class Estacion:
     @property
     def grupos(self):
         return self.cfg["grupos"].split()
+
+    @property
+    def reenvia(self):
+        """Lleva mensajes de otros, y no se le ha dicho desde el mando a distancia que pare."""
+        return self.cfg["reenvio"] and not self.mando.parado
 
     @property
     def elegido(self):
@@ -301,7 +308,7 @@ class Estacion:
 
     async def cambia_config(self, nueva):
         """`nueva` trae opciones generales, y las de cada modo como 'clave.opcion'."""
-        c = {**self.cfg, **{k: v for k, v in nueva.items() if "." not in k and k not in ("modos", "radio2")},
+        c = {**self.cfg, **{k: v for k, v in nueva.items() if "." not in k and k not in ("modos", "radio2", "mando", "mando_n", "parado", "llaves")},
              "modos": {k: dict(v) for k, v in self.cfg["modos"].items()}, "radio2": dict(self.cfg["radio2"]),
              "simulado": bool(self.simulado)}
         for k, v in nueva.items():
@@ -468,6 +475,7 @@ class Estacion:
             if time.monotonic() - repaso > 30:    # las que caducan sin que llegue nada nuevo
                 repaso = time.monotonic()
                 self.avisa_contactos(solo_cambios=True)
+            self.mando.tic()
             e = self.estado()
             if e != antes:
                 self.avisa(e)
@@ -564,7 +572,8 @@ class Estacion:
 
     def todo(self):
         ms = self.bd.execute("select * from (select * from mensajes where tipo='msg' order by n desc limit 3000) order by n")
-        return dict(t="inicio", version=VERSION, cfg=self.cfg, mensajes=[self._para_web(m) for m in ms],
+        cfg = {k: v for k, v in self.cfg.items() if k not in ("mando", "mando_n", "parado", "llaves")}
+        return dict(t="inicio", version=VERSION, cfg=cfg, mando=self.mando.ficha(), mensajes=[self._para_web(m) for m in ms],
                     contactos=self.contactos(), modos=[m.ficha() for m in self.modos.values()],
                     simulado=self.simulado is not None)
 

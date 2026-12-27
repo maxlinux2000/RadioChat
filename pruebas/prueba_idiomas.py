@@ -35,7 +35,7 @@ def js(t, donde):
 for f in [RAIZ / "radiochat.py", *(RAIZ / "nucleo").glob("*.py"), *(RAIZ / "modos").rglob("*.py")]: python(f)
 for f in (RAIZ / "web").glob("*.html"):
     t = f.read_text("utf8"); Html(f.name).feed(t); js(t, f.name)
-for n in ("mapa.js", "agenda.js"):
+for n in ("mapa.js", "agenda.js", "mando.js", "ordenes.js"):
     t = (RAIZ / "web" / n).read_text("utf8"); js(t, n)
     for x in re.findall(r"innerHTML=`(<canvas.*?|<header.*?)`;", t, re.S): Html(n).feed(x)
 if "--lista" in sys.argv:

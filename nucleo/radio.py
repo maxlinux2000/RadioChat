@@ -11,6 +11,7 @@ from collections import deque
 import numpy as np
 from .audio import AudioTarjeta
 from .idioma import _
+from .mando import caducada
 from .modem import CENTRO, FS
 from .ptt import PTT
 
@@ -273,8 +274,10 @@ class Radio:
         for f in self.bd.execute(
                 "select * from mensajes where estado in ('cola','espera','camino') and red=? order by n",
                 (self.red,)).fetchall():
-            if ahora - f["hora"] > self.cfg["caduca_h"] * 3600:
+            if ahora - f["hora"] > self.cfg["caduca_h"] * 3600 or caducada(f):
                 self.pon_estado(f["n"], "fallo")
+            elif f["tipo"] in ("paso", "repite") and self.mando.parado:
+                continue                          # se queda guardado hasta que se reanude
             elif f["estado"] == "cola" or (f["estado"] == "espera" and ahora - f["ultimo"] > 60 and self.elegido.lista(f)) \
                     or (f["estado"] == "camino" and self.elegido.repasa(f)):
                 return f

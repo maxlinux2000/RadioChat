@@ -149,7 +149,7 @@ class ModoChat(Modo):
             return True
         if m["clase"] == pr.RUTA and self.est.puente.cruza(self, m["autor"], m["destino"], m["texto"], m["id"]):
             return True                           # se llega por la otra radio
-        if not self.activo or not self.est.cfg["reenvio"] or m["saltos"] >= pr.MAX_SALTOS:
+        if not self.activo or not self.est.reenvia or m["saltos"] >= pr.MAX_SALTOS:
             return False
         if self.est.nuevo("paso", m["clase"], m["autor"], m["destino"], m["id"]):
             self.est.guarda(red=self.clave, tipo="recibo" if m["clase"] == pr.RECIBO else "paso", otro=m["destino"], mio=0,
@@ -165,9 +165,12 @@ class ModoChat(Modo):
         autor, texto = real or (m["autor"], m["texto"])
         if real and otro == m["autor"]:
             otro = autor
+        firmada, vuelta = self.est.mando.recibe(autor, texto, self) if m["destino"] == self.est.yo else (False, None)
         self.est.guarda(red=self.clave, otro=otro, mio=0, texto=texto, hora=time.time(), estado="recibido", modo=t.modo.clave,
                      snr=round(t.snr), ident=m["id"], autor=autor, saltos=m["saltos"],
-                     via=m["origen"] if real or (ruta and m["origen"] != m["autor"]) else None)
+                     via=m["origen"] if real or (ruta and m["origen"] != m["autor"]) else None, auto=int(firmada))
+        if vuelta:
+            self.est.manda(autor, vuelta, auto=1, red=self.clave)
         if m["destino"] != self.est.yo:
             if real:
                 self.est.puente.ya_cruzado(autor, texto)
@@ -207,7 +210,7 @@ class ModoChat(Modo):
         self.est.oido(ind, self, t.snr, t.modo.clave, zona, t.desvio)
         if self.fallos.pop(ind, None):
             self.est.mira.set()
-        if nueva and self.activo and self.est.cfg["reenvio"]:
+        if nueva and self.activo and self.est.reenvia:
             self._novedad()                       # que los demás sepan que se llega a ella por aquí
 
     # -------------------------------------------------------- red
@@ -218,7 +221,7 @@ class ModoChat(Modo):
     def _aprende(self, m):
         antes = set(self._alcance())
         self.est.enlaza(m["origen"], m["lista"], self, m["completa"])
-        if self.activo and set(self._alcance()) - antes and self.est.cfg["reenvio"]:
+        if self.activo and set(self._alcance()) - antes and self.est.reenvia:
             self._novedad()                       # hay destinos nuevos que contar a los demás
         self.est.mira.set()
 
@@ -253,7 +256,7 @@ class ModoChat(Modo):
         yo = self.est.yo
         await self.est.canal_libre()
         tramas = [pr.trama_anuncio(yo, self.est.cfg["localizador"])]
-        if self.est.cfg["reenvio"]:
+        if self.est.reenvia:
             lista, completa = self._para_contar()
             if lista:
                 tramas += pr.tramas_estaciones(yo, random.randrange(1024), lista, completa)

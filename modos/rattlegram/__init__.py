@@ -109,8 +109,11 @@ class ModoRattlegram(Modo):
             self._vale(f"{de}: ✓ #{ref}")
         if self._repetido(autor, marca, para, limpio, ref):
             return
+        firmada, vuelta = est.mando.recibe(autor, limpio, self) if para == yo else (False, None)
         est.guarda(otro=autor if para == yo else para or TODOS, mio=0, texto=limpio, hora=time.time(), estado="recibido",
-                   modo="ratt", snr=round(r.snr), autor=autor, via=de if m else None, red=self.clave)
+                   modo="ratt", snr=round(r.snr), autor=autor, via=de if m else None, red=self.clave, auto=int(firmada))
+        if vuelta:
+            est.manda(autor, vuelta, auto=1, red=self.clave)
         if para == yo:
             if marca != ">":
                 self._contesta(autor, limpio, r)
@@ -132,6 +135,10 @@ class ModoRattlegram(Modo):
         if yo and resto.strip() and q.strip(",.:;").upper() == yo:
             return None, yo, resto.strip()
         return None, None, texto
+
+    @property
+    def repetidor(self):
+        return self.opcion("repetidor") and not self.est.mando.parado
 
     def _repetido(self, autor, marca, para, texto, ref):
         if ref:
@@ -162,7 +169,7 @@ class ModoRattlegram(Modo):
             self._novedad()
 
     def _novedad(self):
-        if self.activo and self.est.cfg["reenvio"]:
+        if self.activo and self.est.reenvia:
             self.est.programa_anuncio()           # que los demás sepan que se llega a ella por aquí
 
     def _alcance(self):
@@ -196,12 +203,12 @@ class ModoRattlegram(Modo):
         if propio:
             v = [(-vec[x]["snr"], x) for x in sirve if ahora - self.repetidores.get(x, 0) < VIGENCIA]
             return min(v)[1] if v else destino
-        return destino if self.opcion("repetidor") and destino not in vetadas else None
+        return destino if self.repetidor and destino not in vetadas else None
 
     def _encargo(self, de, para, autor, marca, texto, ref):
         """Nos piden que llevemos un mensaje a otra estación."""
         est = self.est
-        if not ref or not self.activo or not est.cfg["reenvio"]:
+        if not ref or not self.activo or not est.reenvia:
             return
         lleva = self._recorta(f"{autor}{marca or '»'} ", texto, para)
         f = est.bd.execute("select n, estado, previo from mensajes where tipo='paso' and red=? and otro=? and autor=? and ident=? "
@@ -233,7 +240,7 @@ class ModoRattlegram(Modo):
     def _repite(self, autor, marca, para, texto):
         """Repetidor: lo que se oye para todos sale otra vez, una sola."""
         est, ahora, k = self.est, time.monotonic(), (autor, para, texto[:60])
-        if not self.opcion("repetidor") or not self.activo:
+        if not self.repetidor or not self.activo:
             return
         self.repetidos = {c: h for c, h in self.repetidos.items() if ahora - h < 600}
         if ahora - self.repetidos.get(k, -9e9) < (600 if marca else 60):
@@ -414,8 +421,8 @@ class ModoRattlegram(Modo):
 
     async def anuncia(self):
         z = self.est.cfg["localizador"]
-        t = "QTH " + (z if RE_LOCALIZADOR.match(z) else "-") + (" RPT" if self.opcion("repetidor") else "")
-        if self.est.cfg["reenvio"]:
+        t = "QTH " + (z if RE_LOCALIZADOR.match(z) else "-") + (" RPT" if self.repetidor else "")
+        if self.est.reenvia:
             niveles = [self._oye()] + [[] for __ in range(MAX_INTERMEDIARIOS - 1)]
             lejos = {i: s for i, (s, __) in self._alcance().items()}
             for i, s in self.est.puente.al_otro_lado(self).items():

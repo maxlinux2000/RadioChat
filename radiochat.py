@@ -25,7 +25,7 @@ from nucleo.sistema import EMPAQUETADO, LINUX, MAC, RECURSOS, aviso_grave, carpe
 
 AQUI = RECURSOS
 PUERTO = 8073
-WEB = ("mapa.js", "agenda.js", "tema.js", "idioma.js", "icono.svg")
+WEB = ("mapa.js", "agenda.js", "mando.js", "ordenes.js", "qr.js", "tema.js", "idioma.js", "icono.svg")
 LOCALES = ("127.0.0.1", "localhost", "::1")
 ZONAS = ("IN80DK", "IN80FL", "IN80HM", "IN80JN", "IN80LO", "IN80NP")
 
@@ -71,6 +71,16 @@ class SalaEstacion(Sala):
             e.cancela(int(d["n"]))
         elif o == "anuncio":
             e.elegido.est.anunciate()             # por la radio del modo en el que se escribe
+        elif o == "mando":                        # obedecer órdenes a distancia: si, no o con clave nueva
+            e.mando.activa(bool(d["si"]), d.get("clave"))
+        elif o == "llave":
+            e.mando.llave(d["otro"], d["clave"], bool(d.get("crea")))
+        elif o == "clave":                        # para enseñarla en un QR, solo a quien la pide
+            q.put_nowait(dict(t="clave", otro=d["otro"], clave=e.mando.clave(d["otro"])))
+        elif o == "ordena":
+            e.mando.ordena(d["otro"], d["orden"])
+        elif o == "reanuda":
+            e.mando.reanuda()
         elif o == "puente":
             e.pon_puente(d["si"])
         elif o == "dispositivos":

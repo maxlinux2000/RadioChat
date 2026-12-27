@@ -21,6 +21,7 @@ other, and those that can hear others act as a bridge.
   for handhelds with VOX, compatible with the Android app.
 - **Two radios at once**, for example the CB and a PMR handheld, with a bridge that passes messages between them.
 - **Confirmation and relaying:** it repeats what is lost, goes through intermediate stations and keeps messages for up to 72 hours.
+- **Remote control** to turn your repeaters on and off by radio, including those that are a phone. The key is passed with a QR code.
 - **Contacts** that fill in by themselves, with direct stations and those reached through others.
 - **World map with a Maidenhead grid** that works offline.
 - Light and dark themes, your own background and five languages.
@@ -100,6 +101,18 @@ crossed a bridge does not cross again. JS8Call takes 1 to 3 minutes per message:
 
 > On PMR446 many countries do not allow data, or base stations and repeaters. Check your rules before using the bridge there.
 
+## Remote control
+The **Remote** button opens a bar on the right. Use it to pause and resume a repeater of yours by radio, without climbing the hill.
+
+1. Under **Add a station**, type the repeater's name. RadioChat creates the key and shows its QR code.
+2. If the repeater is a **phone**, scan it from there: *Radio → Remote control → Scan QR*. If it is another **computer**, type the key in its
+   Remote bar, under “This station”.
+3. To use your own phone as a remote too, scan the same QR code with it.
+
+You can turn it off indefinitely or for 1 to 24 hours, after which it comes back by itself. The reply says how it was left and, for a phone, its battery level.
+Commands are sent in the clear, like everything else, but carry a code that works only once. Whoever hears them can't replay them or make up others.
+Whoever sees the QR code can send commands, so don't publish it. It works in RadioChat and Rattlegram, not in JS8Call.
+
 ## The three modes
 Two switches choose them. The upper one is the program you talk to: **RadioChat** or **JS8Call**. The lower one is the protocol used on air: **JS8** or
 **Rattlegram**. JS8Call only has JS8, so choosing it changes the protocol by itself. RadioChat over JS8 uses its own format, which JS8Call does not
@@ -129,7 +142,7 @@ The connection is not encrypted: do not expose it to the Internet. `--help` list
 The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: it builds and tests every change, and publishes a
 release when you push a tag. The tag must match `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.14.1 && git push origin v0.14.1
+git tag v0.15.0 && git push origin v0.15.0
 ```
 To run it from source on Debian or Ubuntu: `bash instalar.sh`, then `./radiochat`.
 

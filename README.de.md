@@ -21,6 +21,7 @@ sprechen direkt miteinander, und wer andere hört, dient als Brücke.
   Handfunkgeräte mit VOX, kompatibel mit der Android-App.
 - **Zwei Funkgeräte gleichzeitig**, zum Beispiel CB und ein PMR-Handfunkgerät, mit einer Brücke, die Nachrichten weitergibt.
 - **Bestätigung und Weiterleitung:** wiederholt Verlorenes, nutzt Zwischenstationen und bewahrt Nachrichten bis zu 72 Stunden auf.
+- **Fernsteuerung**, um deine Repeater per Funk ein- und auszuschalten, auch wenn einer ein Handy ist. Der Schlüssel wird per QR-Code übergeben.
 - **Kontakte**, die sich selbst füllen: direkte Stationen und solche, die über andere erreichbar sind.
 - **Weltkarte mit Maidenhead-Gitter**, die offline funktioniert.
 - Helles und dunkles Design, eigener Hintergrund und fünf Sprachen.
@@ -104,6 +105,18 @@ bleibt ein Teil liegen.
 
 > Auf PMR446 sind in vielen Ländern weder Daten noch Feststationen oder Relais erlaubt. Prüfe die Vorschriften, bevor du dort die Brücke nutzt.
 
+## Fernsteuerung
+Der Knopf **Fernsteuern** öffnet rechts eine Leiste. Damit hältst du einen eigenen Repeater per Funk an und setzt ihn fort, ohne auf den Berg zu steigen.
+
+1. Gib unter **Station hinzufügen** den Namen des Repeaters ein. RadioChat erstellt den Schlüssel und zeigt den QR-Code.
+2. Ist der Repeater ein **Handy**, scanne den Code damit: *Radio → Fernsteuerung → QR scannen*. Ist er ein anderer **Computer**, gib den Schlüssel in
+   dessen Leiste unter „Diese Station“ ein.
+3. Um auch vom eigenen Handy zu steuern, scanne denselben QR-Code damit.
+
+Du kannst ihn unbegrenzt oder für 1 bis 24 Stunden ausschalten; danach läuft er von selbst weiter. Die Antwort nennt den Zustand und bei einem Handy den Akkustand.
+Befehle gehen wie alles im Klartext, tragen aber einen Code, der nur einmal gilt. Wer sie hört, kann sie weder wiederholen noch neue erfinden.
+Wer den QR-Code sieht, kann steuern: Veröffentliche ihn nicht. Das geht mit RadioChat und Rattlegram, nicht mit JS8Call.
+
 ## Die drei Modi
 Zwei Schalter wählen sie aus. Der obere ist das Programm, mit dem du sprichst: **RadioChat** oder **JS8Call**. Der untere ist das Sendeprotokoll: **JS8**
 oder **Rattlegram**. JS8Call kennt nur JS8, daher wechselt das Protokoll dann von selbst. RadioChat über JS8 nutzt ein eigenes Format, das JS8Call
@@ -133,7 +146,7 @@ Die Verbindung ist nicht verschlüsselt: Mach sie nicht aus dem Internet erreich
 Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Es baut und testet jede Änderung und
 veröffentlicht eine Version, wenn du einen Tag hochlädst. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
 ```
-git tag v0.14.1 && git push origin v0.14.1
+git tag v0.15.0 && git push origin v0.15.0
 ```
 Aus dem Quellcode unter Debian oder Ubuntu: `bash instalar.sh`, dann `./radiochat`.
 

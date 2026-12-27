@@ -21,6 +21,7 @@ quelle che ne sentono altre fanno da ponte.
   per walkie-talkie con VOX, compatibile con l'app Android.
 - **Due radio insieme**, per esempio il CB e un walkie-talkie PMR, con un ponte che passa i messaggi dall'una all'altra.
 - **Conferma e inoltro:** ripete ciò che si perde, passa per stazioni intermedie e conserva i messaggi fino a 72 ore.
+- **Telecomando** per accendere e spegnere via radio i tuoi ripetitori, anche se sono un telefono. La chiave passa con un codice QR.
 - **Rubrica** che si riempie da sola, con le stazioni dirette e quelle raggiungibili tramite altre.
 - **Mappa del mondo con griglia Maidenhead**, che funziona senza connessione.
 - Tema chiaro e scuro, sfondo personale e cinque lingue.
@@ -100,6 +101,18 @@ ponte non ne attraversa un altro. JS8Call impiega da 1 a 3 minuti per messaggio:
 
 > In PMR446 molti Paesi non ammettono dati, né stazioni fisse o ripetitori. Controlla le tue norme prima di usare lì il ponte.
 
+## Telecomando
+Il pulsante **Comando** apre una barra a destra. Serve a fermare e riavviare via radio un tuo ripetitore, senza salire in montagna.
+
+1. In **Aggiungi una stazione** scrivi il nome del ripetitore. RadioChat crea la chiave e ne mostra il QR.
+2. Se il ripetitore è un **telefono**, scansionalo da lì: *Radio → Telecomando → Scansiona QR*. Se è un altro **computer**, scrivi la chiave nella
+   sua barra Comando, in «Questa stazione».
+3. Per comandare anche dal tuo telefono, scansiona lo stesso QR.
+
+Puoi spegnerlo senza limite o da 1 a 24 ore, e poi torna da solo. La risposta dice com'è rimasto e, se è un telefono, quanta batteria ha.
+Gli ordini viaggiano in chiaro, come tutto, ma con un codice che vale una sola volta. Chi li sente non può ripeterli né inventarne altri.
+Chi vede il QR può comandare: non pubblicarlo. Funziona con RadioChat e Rattlegram, non con JS8Call.
+
 ## I tre modi
 Si scelgono con due interruttori. Quello in alto è il programma con cui parli: **RadioChat** o **JS8Call**. Quello in basso, il protocollo con cui si
 trasmette: **JS8** o **Rattlegram**. JS8Call ha solo JS8, quindi scegliendolo il protocollo cambia da solo. RadioChat con JS8 usa un formato proprio,
@@ -129,7 +142,7 @@ La connessione non è cifrata: non esporla a Internet. `--help` mostra le altre 
 Il risultato finisce in `salida/`. Su GitHub fa tutto `.github/workflows/paquetes.yml`: compila e prova ogni modifica, e pubblica una
 versione quando invii un'etichetta. Deve coincidere con `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.14.1 && git push origin v0.14.1
+git tag v0.15.0 && git push origin v0.15.0
 ```
 Per usarlo dal codice su Debian o Ubuntu: `bash instalar.sh`, poi `./radiochat`.
 
