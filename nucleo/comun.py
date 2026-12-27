@@ -2,7 +2,7 @@
 import math
 import re
 
-VERSION = "0.15.0"
+VERSION = "0.15.1"
 TODOS = "TODOS"
 MAX_TEXTO = 128
 MAX_NOTA = 60

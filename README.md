@@ -104,9 +104,9 @@ puente no vuelve a cruzar. JS8Call tarda de 1 a 3 minutos por mensaje: si el wal
 ## Mando a distancia
 El botón **Mando** abre una barra a la derecha. Sirve para parar y reanudar por radio un repetidor tuyo, sin subir al monte.
 
-1. En **Añadir una estación** escribe el nombre del repetidor. RadioChat crea la clave y enseña su QR.
+1. En **Añadir un aparato** escribe el nombre del repetidor y pulsa **Crear clave y QR**. Queda en la lista de aparatos controlados.
 2. Si el repetidor es un **móvil**, escanéalo desde él: *Radio → Mando a distancia → Escanear QR*. Si es otro **ordenador**, escribe la clave en su
-   barra Mando, en «Esta estación».
+   barra Mando, en «Dejar que controlen este ordenador».
 3. Para mandar también desde tu móvil, escanea con él ese mismo QR.
 
 Puedes apagarlo sin plazo o de 1 a 24 horas, y vuelve solo. La contestación dice cómo ha quedado y, si es un móvil, la batería que tiene.
@@ -142,7 +142,7 @@ La conexión no va cifrada: no la expongas a Internet. `--help` muestra las dem�
 El resultado queda en `salida/`. En GitHub lo hace todo `.github/workflows/paquetes.yml`: con cada cambio compila y prueba, y al subir
 una etiqueta publica la versión. La etiqueta debe coincidir con `VERSION` en `nucleo/comun.py`:
 ```
-git tag v0.15.0 && git push origin v0.15.0
+git tag v0.15.1 && git push origin v0.15.1
 ```
 Para usarlo desde el código en Debian o Ubuntu: `bash instalar.sh` y `./radiochat`.
 

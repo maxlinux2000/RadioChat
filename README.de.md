@@ -108,9 +108,9 @@ bleibt ein Teil liegen.
 ## Fernsteuerung
 Der Knopf **Fernsteuern** öffnet rechts eine Leiste. Damit hältst du einen eigenen Repeater per Funk an und setzt ihn fort, ohne auf den Berg zu steigen.
 
-1. Gib unter **Station hinzufügen** den Namen des Repeaters ein. RadioChat erstellt den Schlüssel und zeigt den QR-Code.
+1. Gib unter **Gerät hinzufügen** den Namen des Repeaters ein und drücke **Schlüssel und QR erstellen**. Es bleibt in der Liste der gesteuerten Geräte.
 2. Ist der Repeater ein **Handy**, scanne den Code damit: *Radio → Fernsteuerung → QR scannen*. Ist er ein anderer **Computer**, gib den Schlüssel in
-   dessen Leiste unter „Diese Station“ ein.
+   dessen Leiste unter „Diesen Computer steuern lassen“ ein.
 3. Um auch vom eigenen Handy zu steuern, scanne denselben QR-Code damit.
 
 Du kannst ihn unbegrenzt oder für 1 bis 24 Stunden ausschalten; danach läuft er von selbst weiter. Die Antwort nennt den Zustand und bei einem Handy den Akkustand.
@@ -146,7 +146,7 @@ Die Verbindung ist nicht verschlüsselt: Mach sie nicht aus dem Internet erreich
 Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Es baut und testet jede Änderung und
 veröffentlicht eine Version, wenn du einen Tag hochlädst. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
 ```
-git tag v0.15.0 && git push origin v0.15.0
+git tag v0.15.1 && git push origin v0.15.1
 ```
 Aus dem Quellcode unter Debian oder Ubuntu: `bash instalar.sh`, dann `./radiochat`.
 

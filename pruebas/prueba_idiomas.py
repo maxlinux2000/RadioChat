@@ -6,7 +6,7 @@ import ast, json, re, sys, pathlib
 from html.parser import HTMLParser
 RAIZ = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(RAIZ))
 # iguales en todas partes, o ejemplos que no se traducen
-IGUAL = {"RadioChat", "30XYZ123", "IN80DK", "RTS", "DTR", "0/128", "Hamlib (rigctld)", "Natural Earth · GeoNames"}
+IGUAL = {"RadioChat", "30XYZ123", "IN80DK", "RTS", "DTR", "0/128", "ABCD-EFGH-JKLM-NPQR", "Hamlib (rigctld)", "Natural Earth · GeoNames"}
 textos = {}
 def anota(t, donde):
     if t and t not in IGUAL and re.search("[a-zA-Zñáéíóú]{2}", t): textos.setdefault(t, donde)

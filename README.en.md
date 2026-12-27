@@ -104,9 +104,9 @@ crossed a bridge does not cross again. JS8Call takes 1 to 3 minutes per message:
 ## Remote control
 The **Remote** button opens a bar on the right. Use it to pause and resume a repeater of yours by radio, without climbing the hill.
 
-1. Under **Add a station**, type the repeater's name. RadioChat creates the key and shows its QR code.
+1. Under **Add a device**, type the repeater's name and press **Create key and QR**. It stays in the list of controlled devices.
 2. If the repeater is a **phone**, scan it from there: *Radio → Remote control → Scan QR*. If it is another **computer**, type the key in its
-   Remote bar, under “This station”.
+   Remote bar, under “Let others control this computer”.
 3. To use your own phone as a remote too, scan the same QR code with it.
 
 You can turn it off indefinitely or for 1 to 24 hours, after which it comes back by itself. The reply says how it was left and, for a phone, its battery level.
@@ -142,7 +142,7 @@ The connection is not encrypted: do not expose it to the Internet. `--help` list
 The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: it builds and tests every change, and publishes a
 release when you push a tag. The tag must match `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.15.0 && git push origin v0.15.0
+git tag v0.15.1 && git push origin v0.15.1
 ```
 To run it from source on Debian or Ubuntu: `bash instalar.sh`, then `./radiochat`.
 

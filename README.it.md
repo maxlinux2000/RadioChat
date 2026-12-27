@@ -104,9 +104,9 @@ ponte non ne attraversa un altro. JS8Call impiega da 1 a 3 minuti per messaggio:
 ## Telecomando
 Il pulsante **Comando** apre una barra a destra. Serve a fermare e riavviare via radio un tuo ripetitore, senza salire in montagna.
 
-1. In **Aggiungi una stazione** scrivi il nome del ripetitore. RadioChat crea la chiave e ne mostra il QR.
+1. In **Aggiungi un dispositivo** scrivi il nome del ripetitore e premi **Crea chiave e QR**. Resta nell'elenco dei dispositivi controllati.
 2. Se il ripetitore è un **telefono**, scansionalo da lì: *Radio → Telecomando → Scansiona QR*. Se è un altro **computer**, scrivi la chiave nella
-   sua barra Comando, in «Questa stazione».
+   sua barra Comando, in «Lascia controllare questo computer».
 3. Per comandare anche dal tuo telefono, scansiona lo stesso QR.
 
 Puoi spegnerlo senza limite o da 1 a 24 ore, e poi torna da solo. La risposta dice com'è rimasto e, se è un telefono, quanta batteria ha.
@@ -142,7 +142,7 @@ La connessione non è cifrata: non esporla a Internet. `--help` mostra le altre 
 Il risultato finisce in `salida/`. Su GitHub fa tutto `.github/workflows/paquetes.yml`: compila e prova ogni modifica, e pubblica una
 versione quando invii un'etichetta. Deve coincidere con `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.15.0 && git push origin v0.15.0
+git tag v0.15.1 && git push origin v0.15.1
 ```
 Per usarlo dal codice su Debian o Ubuntu: `bash instalar.sh`, poi `./radiochat`.
 

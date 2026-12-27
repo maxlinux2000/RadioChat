@@ -107,9 +107,9 @@ le talkie a beaucoup de trafic, une partie ne passera pas.
 ## Télécommande
 Le bouton **Commande** ouvre une barre à droite. Elle sert à arrêter et relancer par radio un de vos répéteurs, sans monter à la montagne.
 
-1. Dans **Ajouter une station**, tapez le nom du répéteur. RadioChat crée la clé et montre son QR.
+1. Dans **Ajouter un appareil**, tapez le nom du répéteur et appuyez sur **Créer la clé et le QR**. Il reste dans la liste des appareils commandés.
 2. Si le répéteur est un **téléphone**, scannez-le avec lui : *Radio → Télécommande → Scanner un QR*. Si c'est un autre **ordinateur**, tapez la clé
-   dans sa barre Commande, dans « Cette station ».
+   dans sa barre Commande, dans « Laisser commander cet ordinateur ».
 3. Pour commander aussi depuis votre téléphone, scannez le même QR avec lui.
 
 Vous pouvez l'éteindre sans limite ou de 1 à 24 heures ; il revient alors tout seul. La réponse donne son état et, pour un téléphone, sa batterie.
@@ -145,7 +145,7 @@ La connexion n'est pas chiffrée : ne l'exposez pas à Internet. `--help` affich
 Le résultat se trouve dans `salida/`. Sur GitHub, `.github/workflows/paquetes.yml` fait tout : il compile et teste chaque changement, et
 publie une version quand vous envoyez une étiquette. Elle doit correspondre à `VERSION` dans `nucleo/comun.py` :
 ```
-git tag v0.15.0 && git push origin v0.15.0
+git tag v0.15.1 && git push origin v0.15.1
 ```
 Pour l'utiliser depuis le code sous Debian ou Ubuntu : `bash instalar.sh`, puis `./radiochat`.
 

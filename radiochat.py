@@ -21,6 +21,7 @@ from nucleo.comun import VERSION
 from nucleo.estacion import MODOS, Estacion, Parado, valida_config
 from nucleo.idioma import IDIOMAS, TEXTOS, _, del_sistema, traduce
 from nucleo import escritorio
+from nucleo.vigia import vigila
 from nucleo.sistema import EMPAQUETADO, LINUX, MAC, RECURSOS, aviso_grave, carpeta_datos
 
 AQUI = RECURSOS
@@ -333,6 +334,8 @@ class Servidor:
         runner = web.AppRunner(app, shutdown_timeout=1)
         await runner.setup()
         self.bucle, self.fin = asyncio.get_running_loop(), asyncio.Event()
+        Path(a.datos).mkdir(parents=True, exist_ok=True)
+        vigila(self.bucle, Path(a.datos) / "cuelgue.txt")
         try:
             abierto = await self._ocupa_puerto(runner, a)
             if abierto or self.sin_empezar:
