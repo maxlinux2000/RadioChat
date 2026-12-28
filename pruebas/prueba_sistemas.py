@@ -2,10 +2,10 @@
 import importlib, os, pathlib, sys, tempfile, threading, types
 RAIZ = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(RAIZ))
 real = sys.platform; T = pathlib.Path(tempfile.mkdtemp())
-def sistema(plataforma, **e):
+def sistema(plataforma, que="datos", **e):
     sys.platform = plataforma; os.environ.update(e)
     try:
-        import nucleo.sistema as s; importlib.reload(s); return s.carpeta_datos()
+        import nucleo.sistema as s, nucleo.carpetas as c; importlib.reload(s); importlib.reload(c); return getattr(c.del_sistema(), que)
     finally: sys.platform = real
 f = (RAIZ / "radiochat.py").read_text("utf8"); assert f.index("\nimport nucleo ") < f.index("\nimport numpy"), "numpy antes de limitar sus hilos: un núcleo entero por hilo"
 import subprocess
@@ -14,11 +14,12 @@ if real.startswith("linux"):
     n = int(subprocess.run([sys.executable, "-c", "import radiochat, os; print(len(os.listdir('/proc/self/task')))"], cwd=RAIZ, env=e, capture_output=True, text=True, check=True).stdout); assert n == 1, f"{n} hilos al empezar"
 assert sistema("linux", XDG_DATA_HOME=str(T / "x")) == T / "x/radiochat"
 assert sistema("darwin").parts[-3:] == ("Library", "Application Support", "RadioChat")
-assert sistema("win32", APPDATA=str(T / "app")) == T / "app/RadioChat"
+assert sistema("linux", "ajustes", XDG_CONFIG_HOME=str(T / "y")) == T / "y/radiochat" and sistema("linux", "registro", XDG_STATE_HOME=str(T / "z")) == T / "z/radiochat"
+assert sistema("darwin", "registro").parts[-3:] == ("Library", "Logs", "RadioChat")
+assert sistema("win32", APPDATA=str(T / "app"), LOCALAPPDATA=str(T / "loc")) == T / "loc/RadioChat" and sistema("win32", "ajustes") == T / "app/RadioChat"
 sys.frozen, sys._MEIPASS, exe = True, str(RAIZ), sys.executable; (T / "usb").mkdir(); sys.executable = str(T / "usb/RadioChat.exe")
-assert sistema("win32") == (T / "usb").resolve() / "datos", "portable: los datos van junto al programa"
-sys.executable = str(T / "archivo/RadioChat.exe"); (T / "archivo").write_text("")
-assert sistema("win32") == T / "app/RadioChat", "si no se puede escribir al lado, en la carpeta del usuario"
+assert sistema("win32") == T / "loc/RadioChat", "sin portable.txt, en la carpeta del usuario"
+(T / "usb/portable.txt").write_text(""); assert sistema("win32") == sistema("win32", "ajustes") == (T / "usb").resolve() / "datos", "con portable.txt, junto al programa"
 del sys.frozen, sys._MEIPASS; sys.executable = exe; sistema(real); print("carpetas correctas")
 # AppImage: entrada del menú con una ruta complicada, y el navegador
 if real.startswith("linux"):

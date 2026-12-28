@@ -2,11 +2,11 @@
 import importlib
 import logging
 import pkgutil
-from nucleo.sistema import carpeta_datos
+from nucleo.carpetas import del_sistema
 from .base import Modo
 
 # modos añadidos por la persona: los paquetes no se pueden modificar por dentro
-__path__.append(str(carpeta_datos() / "modos"))
+__path__.append(str(del_sistema().datos / "modos"))
 
 
 def carga():

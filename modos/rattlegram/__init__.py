@@ -39,7 +39,7 @@ class ModoRattlegram(Modo):
                       minimo=0, maximo=5000),
                Ajuste("repetidor", _("Repetidor"), 0, "si",
                       _("Repite para todos lo que oye. Es para una estación en un sitio alto: con una por zona basta."))]
-    preguntas = [("INFO?", _("Pide su texto de información")), ("SNR?", _("Con qué señal te recibe")),
+    preguntas = [("METEO?", _("Pide los avisos de AEMET en tu zona")), ("INFO?", _("Pide su texto de información")), ("SNR?", _("Con qué señal te recibe")),
                  ("HEARING?", _("A quién oye"))]
 
     def __init__(self, est):
@@ -117,6 +117,8 @@ class ModoRattlegram(Modo):
         if para == yo:
             if marca != ">":
                 self._contesta(autor, limpio, r)
+            elif self.activo:                     # ha cruzado un puente: solo lo que pide de verdad algo
+                est.consulta(autor, limpio, self.clave)
         elif marca == ">":
             est.puente.ya_cruzado(autor, limpio)
         elif limpio.split()[0].strip(",.:;").upper() not in {c["indicativo"] for c in est.vecinos(self.clave)}:
@@ -246,7 +248,7 @@ class ModoRattlegram(Modo):
         if ahora - self.repetidos.get(k, -9e9) < (600 if marca else 60):
             return
         n = est.bd.execute("select count(*) c from mensajes where tipo='repite' and red=? and estado='cola'", (self.clave,)).fetchone()["c"]
-        if n >= 5:
+        if n >= 12:
             return
         self.repetidos[k] = ahora
         est.guarda(tipo="repite", otro=para or TODOS, mio=0, texto=self._recorta(f"{autor}{marca or '»'} ", texto, para or TODOS),
@@ -294,6 +296,8 @@ class ModoRattlegram(Modo):
 
     def _contesta(self, de, texto, r):
         q = texto.upper()
+        if self.activo and self.est.consulta(de, texto, self.clave):
+            return
         if not self.activo or not self.est.cfg["contesta"] or q not in ("INFO?", "SNR?", "HEARING?", "GRID?") \
                 or not self.est.puede_contestar(de):
             return

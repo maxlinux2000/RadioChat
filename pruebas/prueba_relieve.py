@@ -42,14 +42,21 @@ S.lento = True; r.borra(); ok("borrar", not r.estado()["celdas"]); r.baja(["N40W
 r.baja(["N40W004"]); ok("y volver a bajar", espera()["celdas"] == ["N40W004"])
 if shutil.which("node"):
     import base64, json, math, zlib
-    r.baja(["N40W005"]); espera(); a = (40.5, -4.0); d = r.cobertura(a, 10, 1.5, 446, 20); ok("zonas: sin faltas", not d["faltan"] and "png" in d, d["faltan"])
-    b = base64.b64decode(d["png"].split(",")[1]); L = int.from_bytes(b[16:20], "big"); i = b.index(b"IDAT"); v = np.frombuffer(zlib.decompress(b[i + 4:i + 4 + int.from_bytes(b[i - 4:i], "big")]), np.uint8).reshape(L, L + 1)[:, 1:]
+    r.baja(["N40W005"]); espera(); a = (40.5, -4.0); d = r.cobertura([(*a, 10)], 1.5, 446, 20); ok("zonas: sin faltas", not d["faltan"] and "png" in d, d["faltan"])
+    b = base64.b64decode(d["png"].split(",")[1]); L, H = int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big"); i = b.index(b"IDAT"); v = np.frombuffer(zlib.decompress(b[i + 4:i + 4 + int.from_bytes(b[i - 4:i], "big")]), np.uint8).reshape(H, L + 1)[:, 1:]
     m = lambda x: math.asinh(math.tan(math.radians(x))); g = np.random.default_rng(4); P, K = [], []
     while len(P) < 200:
-        y, x = g.integers(0, L, 2); q = (math.degrees(math.atan(math.sinh(m(d["norte"]) + (m(d["sur"]) - m(d["norte"])) * (y + .5) / L))), d["oeste"] + (d["este"] - d["oeste"]) * (x + .5) / L)
+        y, x = g.integers(0, H), g.integers(0, L); q = (math.degrees(math.atan(math.sinh(m(d["norte"]) + (m(d["sur"]) - m(d["norte"])) * (y + .5) / H))), d["oeste"] + (d["este"] - d["oeste"]) * (x + .5) / L)
         if v[y, x] and (p := r.perfil(a, q))["d"] > 400: P.append((p["h"], p["d"])); K.append(["", "clear", "marginal", "blocked"][v[y, x]])
     s = json.loads(subprocess.run(["node", "-e", "const L=require('./web/los.js');console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0)).map(([h,d])=>L.analyze(h,d,10,1.5,.446,4/3).status)))"], cwd=RAIZ, input=json.dumps(P), capture_output=True, text=True).stdout)
-    n = sum(x == y for x, y in zip(s, K)); ok("zonas: igual que punto a punto", n >= 180, n, "de 200", {k: K.count(k) for k in set(K)}); r2 = r.cobertura((40.5, -3.1), 10, 1.5, 446, 25); ok("zonas junto a relieve que falta", r2["faltan"] == ["N40W003"] and "png" in r2, r2["faltan"]); ok("zonas sin relieve", "png" not in r.cobertura((10.5, 10.5), 1, 1, 446, 10))
+    n = sum(x == y for x, y in zip(s, K)); ok("zonas: igual que punto a punto", n >= 180, n, "de 200", {k: K.count(k) for k in set(K)}); r2 = r.cobertura([(40.5, -3.1, 10)], 1.5, 446, 25); ok("zonas junto a relieve que falta", r2["faltan"] == ["N40W003"] and "png" in r2, r2["faltan"]); ok("zonas sin relieve", "png" not in r.cobertura([(10.5, 10.5, 1)], 1, 446, 10))
+    def ve(d, q):
+        b = base64.b64decode(d["png"].split(",")[1]); L, H = int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big"); i = b.index(b"IDAT"); v = np.frombuffer(zlib.decompress(b[i + 4:i + 4 + int.from_bytes(b[i - 4:i], "big")]), np.uint8).reshape(H, L + 1)[:, 1:]
+        return int(v[int((m(d["norte"]) - m(q[0])) / (m(d["norte"]) - m(d["sur"])) * H), int((q[1] - d["oeste"]) / (d["este"] - d["oeste"]) * L)]) if d["sur"] < q[0] < d["norte"] and d["oeste"] < q[1] < d["este"] else 0
+    s1, s2 = (40.5, -4.0, 10), (40.35, -4.3, 20); A, B, AB = (r.cobertura(s, 1.5, 446, 15) for s in ([s1], [s2], [s1, s2])); g = np.random.default_rng(6); bien = n = 0
+    for y, x in zip(g.uniform(40.2, 40.65, 400), g.uniform(-4.5, -3.8, 400)):
+        a, b = ve(A, (y, x)), ve(B, (y, x)); t = min([c for c in (a, b) if c] or [0]); n += bool(t); bien += bool(t) and ve(AB, (y, x)) == t
+    ok("varios repetidores: vale el que mejor llega", n > 150 and bien > .95 * n, bien, "de", n)
 for q in ((40, -4), (42, 1)), : 
     try: r.perfil(*q); x = False
     except ValueError: x = True

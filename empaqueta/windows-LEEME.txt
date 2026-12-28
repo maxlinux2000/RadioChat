@@ -2,25 +2,30 @@
 
 [ES] Descomprime la carpeta donde quieras (también en un USB) y abre RadioChat.exe. Se abre en tu navegador.
      Si Windows avisa de que no conoce el programa: "Más información" y "Ejecutar de todas formas".
-     Tus mensajes y ajustes quedan en la carpeta "datos", aquí al lado. Para actualizar, consérvala.
+     Tus mensajes y ajustes quedan en tu carpeta de usuario (AppData). Si vas a usarlo en un USB, crea aquí al lado un archivo
+     vacío llamado portable.txt y se guardarán en la carpeta "datos", junto al programa.
      Para apagarlo: el botón de encendido, arriba, junto al nombre.
 
 [EN] Unzip the folder wherever you like (a USB stick is fine) and open RadioChat.exe. It opens in your browser.
      If Windows says it does not recognise the program: "More info", then "Run anyway".
-     Your messages and settings are kept in the "datos" folder next to this file. Keep it when you update.
+     Your messages and settings are kept in your user folder (AppData). To run it from a USB stick, create an empty file called
+     portable.txt next to this one, and they will be kept in the "datos" folder beside the program.
      To close it: menu (three lines) > Program > Quit RadioChat.
 
 [FR] Décompressez le dossier où vous voulez (clé USB comprise) et ouvrez RadioChat.exe. Il s'ouvre dans le navigateur.
      Si Windows ne reconnaît pas le programme : « Informations complémentaires », puis « Exécuter quand même ».
-     Vos messages et réglages sont dans le dossier « datos », à côté. Conservez-le lors des mises à jour.
+     Vos messages et réglages sont dans votre dossier utilisateur (AppData). Pour une clé USB, créez ici un fichier vide nommé
+     portable.txt : ils seront gardés dans le dossier « datos », à côté du programme.
      Pour le fermer : menu (trois traits) > Programme > Quitter RadioChat.
 
 [IT] Estrai la cartella dove vuoi (anche su una chiavetta USB) e apri RadioChat.exe. Si apre nel browser.
      Se Windows non riconosce il programma: "Ulteriori informazioni", poi "Esegui comunque".
-     Messaggi e impostazioni restano nella cartella "datos", qui accanto. Conservala quando aggiorni.
+     Messaggi e impostazioni restano nella cartella utente (AppData). Per usarlo da una chiavetta USB, crea qui un file vuoto
+     chiamato portable.txt: resteranno nella cartella "datos", accanto al programma.
      Per chiuderlo: menu (tre linee) > Programma > Esci da RadioChat.
 
 [DE] Entpacke den Ordner an einen beliebigen Ort (auch auf einen USB-Stick) und öffne RadioChat.exe. Es öffnet sich im Browser.
      Falls Windows das Programm nicht kennt: "Weitere Informationen", dann "Trotzdem ausführen".
-     Nachrichten und Einstellungen liegen im Ordner "datos" nebenan. Behalte ihn beim Aktualisieren.
+     Nachrichten und Einstellungen liegen in deinem Benutzerordner (AppData). Für den Betrieb vom USB-Stick lege hier eine leere
+     Datei namens portable.txt an: Dann liegen sie im Ordner "datos" neben dem Programm.
      Beenden: Menü (drei Striche) > Programm > RadioChat beenden.

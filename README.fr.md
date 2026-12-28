@@ -41,7 +41,7 @@ Téléchargez le fichier de votre système dans [Releases](../../releases/latest
 | Système | Fichier | Comment l'ouvrir |
 |---|---|---|
 | **Linux** (2018 ou plus récent) | `…-linux-x86_64.AppImage`<br>`…-linux-aarch64.AppImage` (Raspberry Pi 64 bits) | `chmod +x RadioChat-*.AppImage`, puis double-clic |
-| **Windows** 10 et 11, 64 bits | `…-windows-x64-portable.zip` | Décompressez et ouvrez `RadioChat.exe`. Rien n'est installé ; les données restent dans le dossier `datos` |
+| **Windows** 10 et 11, 64 bits | `…-windows-x64-portable.zip` | Décompressez et ouvrez `RadioChat.exe`. Rien n'est installé  |
 | **macOS** 10.15 ou plus récent, Intel | `…-macos-intel.dmg` | Glissez RadioChat dans Applications |
 | **macOS** 11 ou plus récent, série M | `…-macos-apple-silicon.dmg` | Glissez RadioChat dans Applications |
 
@@ -105,6 +105,21 @@ le talkie a beaucoup de trafic, une partie ne passera pas.
 
 > En PMR446, beaucoup de pays n'autorisent ni les données, ni les stations fixes ou les relais. Vérifiez vos règles avant d'y utiliser la passerelle.
 
+## Messages longs, notes et sauvegarde
+- **Messages longs :** jusqu'à 9 parties, comme les SMS. Chacune est confirmée ; en face on voit un seul message et l'on peut demander la partie manquante.
+- **Mes notes :** une conversation avec soi-même, jamais émise. **Recherche** dans chaque conversation avec la loupe.
+- **Sauvegarde :** ☰ → *Faire une sauvegarde*. Messages, contacts, réglages et clés de télécommande ; s'ouvre aussi sur Android.
+- **Données :** `~/.local/share/radiochat` et `~/.config/radiochat` sous Linux, `~/Library/Application Support/RadioChat` sous macOS, AppData sous Windows.
+  Sur clé USB, créez un fichier vide `portable.txt` à côté de `RadioChat.exe`.
+
+## Alertes météo par radio
+Quelqu'un en montagne sans réseau demande par radio, et l'ordinateur de la maison répond avec les alertes officielles d'AEMET (Espagne) pour sa position.
+Sans IA : RadioChat lit les données de [mcp-meteo](https://github.com/maxlinux2000/mcp-meteo), installé sur le même ordinateur, et le démarre si besoin.
+
+- **Demander :** le bouton `METEO?`, ou sur un téléphone, touchez le nom de la station → *Demander les alertes météo ici*. Modes RadioChat et Rattlegram.
+- **Prévenir tout le monde :** *Réglages → Prévenir tout le monde du mauvais temps dans ma zone* : au début, à chaque changement, chaque heure et à la fin. Désactivé par défaut.
+- Sans Internet, avec des données de plus d'une heure ou hors zone, la réponse est ON NE SAIT PAS, jamais « pas d'alerte ».
+
 ## Télécommande
 Le bouton **Commande** ouvre une barre à droite. Elle sert à arrêter et relancer par radio un de vos répéteurs, sans monter à la montagne.
 
@@ -161,7 +176,7 @@ La connexion n'est pas chiffrée : ne l'exposez pas à Internet. `--help` affich
 Le résultat se trouve dans `salida/`. Sur GitHub, `.github/workflows/paquetes.yml` fait tout : il compile et teste chaque changement, et
 publie une version quand vous envoyez une étiquette. Elle doit correspondre à `VERSION` dans `nucleo/comun.py` :
 ```
-git tag v0.17.0 && git push origin v0.17.0
+git tag v0.19.0 && git push origin v0.19.0
 ```
 Pour l'utiliser depuis le code sous Debian ou Ubuntu : `bash instalar.sh`, puis `./radiochat`.
 

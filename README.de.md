@@ -41,7 +41,7 @@ Lade die Datei für dein System unter [Releases](../../releases/latest) herunter
 | System | Datei | So wird es geöffnet |
 |---|---|---|
 | **Linux** (2018 oder neuer) | `…-linux-x86_64.AppImage`<br>`…-linux-aarch64.AppImage` (Raspberry Pi, 64 Bit) | `chmod +x RadioChat-*.AppImage`, dann Doppelklick |
-| **Windows** 10 und 11, 64 Bit | `…-windows-x64-portable.zip` | Entpacken und `RadioChat.exe` öffnen. Keine Installation; die Daten bleiben im Ordner `datos` |
+| **Windows** 10 und 11, 64 Bit | `…-windows-x64-portable.zip` | Entpacken und `RadioChat.exe` öffnen. Keine Installation |
 | **macOS** 10.15 oder neuer, Intel | `…-macos-intel.dmg` | RadioChat in den Ordner „Programme“ ziehen |
 | **macOS** 11 oder neuer, M-Serie | `…-macos-apple-silicon.dmg` | RadioChat in den Ordner „Programme“ ziehen |
 
@@ -106,6 +106,21 @@ bleibt ein Teil liegen.
 
 > Auf PMR446 sind in vielen Ländern weder Daten noch Feststationen oder Relais erlaubt. Prüfe die Vorschriften, bevor du dort die Brücke nutzt.
 
+## Lange Nachrichten, Notizen und Sicherung
+- **Lange Nachrichten** gehen in bis zu 9 Teilen, wie SMS. Jeder Teil wird bestätigt; die Gegenseite sieht eine Nachricht und kann einen fehlenden Teil anfordern.
+- **Meine Notizen:** eine Unterhaltung mit dir selbst, die nie gesendet wird. **Suche** in jeder Unterhaltung mit der Lupe.
+- **Sicherung:** ☰ → *Sicherung speichern*. Nachrichten, Kontakte, Einstellungen und Fernsteuer-Schlüssel; lässt sich auch in Android öffnen.
+- **Daten:** `~/.local/share/radiochat` und `~/.config/radiochat` unter Linux, `~/Library/Application Support/RadioChat` unter macOS, AppData unter Windows.
+  Auf dem USB-Stick: leere Datei `portable.txt` neben `RadioChat.exe` anlegen.
+
+## Wetterwarnungen über Funk
+Wer in den Bergen kein Netz hat, fragt über Funk, und der Computer zu Hause antwortet mit den amtlichen AEMET-Warnungen (Spanien) für seine Position.
+Ohne KI: RadioChat liest die Daten von [mcp-meteo](https://github.com/maxlinux2000/mcp-meteo) auf demselben Computer und startet es bei Bedarf.
+
+- **Fragen:** die Taste `METEO?`, oder am Handy den Namen der Station antippen → *Wetterwarnungen für hier abfragen*. Modi RadioChat und Rattlegram.
+- **Alle warnen:** *Einstellungen → Alle vor schlechtem Wetter in meiner Zone warnen*: bei neuer oder geänderter Warnung, stündlich und am Ende. Ab Werk aus.
+- Ohne Internet, mit Daten älter als eine Stunde oder außerhalb des Gebiets lautet die Antwort UNBEKANNT, nie „keine Warnung“.
+
 ## Fernsteuerung
 Der Knopf **Fernsteuern** öffnet rechts eine Leiste. Damit hältst du einen eigenen Repeater per Funk an und setzt ihn fort, ohne auf den Berg zu steigen.
 
@@ -162,7 +177,7 @@ Die Verbindung ist nicht verschlüsselt: Mach sie nicht aus dem Internet erreich
 Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Es baut und testet jede Änderung und
 veröffentlicht eine Version, wenn du einen Tag hochlädst. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
 ```
-git tag v0.17.0 && git push origin v0.17.0
+git tag v0.19.0 && git push origin v0.19.0
 ```
 Aus dem Quellcode unter Debian oder Ubuntu: `bash instalar.sh`, dann `./radiochat`.
 

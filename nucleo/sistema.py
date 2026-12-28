@@ -9,30 +9,6 @@ EMPAQUETADO = getattr(sys, "frozen", False)       # PyInstaller: Windows portabl
 RECURSOS = Path(sys._MEIPASS) if EMPAQUETADO else Path(__file__).resolve().parent.parent
 
 
-def _se_puede_escribir(d):
-    try:
-        d.mkdir(parents=True, exist_ok=True)
-        p = d / ".prueba"
-        p.write_text("")
-        p.unlink()
-        return True
-    except OSError:
-        return False
-
-
-def carpeta_datos():
-    """Mensajes y ajustes. En Windows portable van junto al programa, para llevarlos en un USB."""
-    if WINDOWS:
-        if EMPAQUETADO:
-            d = Path(sys.executable).resolve().parent / "datos"
-            if _se_puede_escribir(d):
-                return d
-        return Path(os.environ.get("APPDATA") or Path.home()) / "RadioChat"
-    if MAC:
-        return Path.home() / "Library/Application Support/RadioChat"
-    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "radiochat"
-
-
 def aviso_grave(texto):
     """Un error de antes de poder abrir la página. Sin terminal nadie lo leería: sale en una ventana."""
     print(texto, file=sys.stderr, flush=True)

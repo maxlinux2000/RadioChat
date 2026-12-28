@@ -1,25 +1,38 @@
 PENDIENTE  (RadioChat y RadioChat-Android)
 ==========================================
+Actualizado el 28-12-2026, con RadioChat 0.19.0 y RadioChat para Android 0.8.0.
 
-Procesos
---------
-[ ] Mejorar la detección de procesos dependientes de RadioChat y matarlos si se lanza otro proceso.
-    Ahora, al abrir otra versión, se le pide a la que ya está abierta que se cierre. Falta:
-    - Si la abierta está colgada y no contesta, buscar su proceso y matarlo.
-    - Guardar en la carpeta de datos el número de proceso, y comprobar que sigue siendo RadioChat antes de matarlo.
-    - Que el proceso se llame «radiochat», y no «python3», en ps y en el monitor del sistema.
-    - En el AppImage, que al matar el proceso «RadioChat-…» acabe también el «python3» que maneja la radio.
-    - Cuidado: el navegador puede figurar como hijo de RadioChat. No hay que matarlo.
-
-Línea de visión
----------------
-[x] Ordenador (0.16.0): cálculo, perfil, sombreado, descarga del relieve y envío del punto al móvil.
-[x] Android (0.6.0): brújula hasta el punto. El cálculo se queda en el ordenador.
-[x] Ordenador (0.17.0): zonas que se ven desde un punto, en verde, amarillo y rojo sobre el mapa.
-[ ] Zonas desde varios repetidores a la vez, para ver qué huecos quedan.
-
-Por probar en un móvil real
----------------------------
+Por probar con la radio, el móvil o el sistema de verdad
+--------------------------------------------------------
+[ ] Mensajes largos con dos walkies, y por CB. Por JS8Call solo se ha comprobado que se pueden escribir, no enviarlos.
+[ ] Copia de seguridad en el móvil: guardarla, borrar la app, instalarla y recuperarla.
+[ ] Escáner de cualquier QR, y menú de copiar la posición con pulsación larga en el mapa.
+[ ] Windows: mudanza de la carpeta «datos» a AppData, portable.txt, papelera y cierre de uno colgado.
+[ ] macOS: carpeta del registro y cierre de uno colgado.
 [ ] Arrancar con el móvil, tras reiniciarlo.
 [ ] La brújula: rumbo correcto con el móvil tumbado y de pie, y cuánto la desvía el walkie.
-[ ] Descargar el relieve de verdad: solo se ha probado con un servidor de mentira.
+[ ] Avisos reales de AEMET, sobre todo un aviso costero preguntando desde la playa.
+[ ] Android 0.9.0 en un móvil con Android 6 o 7: audio con el walkie, notificaciones y arranque al encender.
+
+Por decidir
+-----------
+[ ] Avisos del tiempo por JS8Call: ya contesta, con un texto muy corto. A velocidad normal son varios minutos de radio.
+[ ] El borde mismo del Pirineo sigue fuera de la cobertura de mcp-meteo: sin aviso responde «no se sabe».
+[ ] Aún no se sabe por qué se colgó RadioChat el 27-12. Si vuelve a pasar, el motivo queda en cuelgue.txt, en la carpeta del registro.
+
+Hecho en 0.19.0 / 0.8.0
+-----------------------
+[x] Mapa del ordenador: arrastrar A y B; copiar GPS o localizador de 10 caracteres con el botón derecho (en el móvil, pulsación larga).
+[x] Zonas desde varios repetidores a la vez, hasta 8, para ver los huecos.
+[x] Mis notas: conversación con uno mismo, que no se transmite nunca.
+[x] Buscador en cada conversación, también en los mensajes antiguos.
+[x] Mensajes largos por partes, con confirmación de cada una y petición de la que falte. Descrito en PROTOCOLO.md.
+[x] Android: botón del mapa entre «Radio» y «Ajustes», y escáner de cualquier QR.
+[x] Copia de seguridad en los dos programas, y cada uno abre la del otro.
+[x] Datos en las carpetas aconsejadas de cada sistema, con mudanza que no pierde nada si se corta.
+[x] Un RadioChat colgado se cierra al abrir otro; el proceso se llama «radiochat»; si se mata el AppImage, acaba todo.
+[x] Versiones anteriores: se enseñan y, con permiso, van a la papelera.
+
+Hecho antes
+-----------
+[x] Avisos del tiempo por radio con mcp-meteo (0.18.0). Línea de visión y zonas de cobertura (0.16.0 y 0.17.0). Brújula en Android (0.6.0).

@@ -1,6 +1,8 @@
 /* Mapa mundial con cuadrícula Maidenhead. Todo sale de /mapa/: no usa Internet.
    Costas, fronteras, ríos y carreteras: Natural Earth (dominio público). Poblaciones: GeoNames (CC BY 4.0). */
 "use strict";
+/* los navegadores anteriores a 2022, como los de algunos Android 6 y 7, no saben hacer rectángulos redondeados */
+CanvasRenderingContext2D.prototype.roundRect||(CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()});
 const Mapa=(()=>{
 const A=65,L=n=>String.fromCharCode(A+n);
 // niveles: ancho y alto de la casilla en grados
@@ -143,20 +145,27 @@ function monta(){caja=document.createElement("div");caja.id="mapa";caja.hidden=t
  if(!document.fullscreenEnabled)$m("llena").hidden=true;
  $m("busca").oninput=()=>busca();$m("busca").onkeydown=e=>{if(e.key==="Enter")busca(true)};
  const D2=new Map();let mov=0,pin=0;
- cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);D2.set(e.pointerId,[e.offsetX,e.offsetY]);if(D2.size===1)mov=0;pin=0;$m("res").hidden=true;cv.focus({preventScroll:true})};
+ let agarrado=null;const aqui=e=>[LAT(lim(v.y+(e.offsetY-H/2)/esc(),0,1)),((LON(v.x+(e.offsetX-W/2)/esc())+540)%360+360)%360-180];
+ cv.onpointerdown=e=>{if(e.button)return;agarrado=!D2.size&&o.agarra?.(e.offsetX,e.offsetY,(la,lo)=>[ex(X(lo)),ey(Y(la))])||null;cv.setPointerCapture(e.pointerId);D2.set(e.pointerId,[e.offsetX,e.offsetY]);if(D2.size===1)mov=0;pin=0;$m("res").hidden=true;caja.querySelector(".m-menu")?.remove();cv.focus({preventScroll:true})};
  cv.onpointermove=e=>{const lat=LAT(lim(v.y+(e.offsetY-H/2)/esc(),0,1)),lon=((LON(v.x+(e.offsetX-W/2)/esc())+540)%360+360)%360-180;$m("cur").textContent=`${loc(lat,lon,v.z>=12.2?8:6)}  ${grados(lat)}° ${PUNTOS[lat<0?4:0]}, ${grados(lon)}° ${PUNTOS[lon<0?6:2]}`;
-  const a=D2.get(e.pointerId);if(!a)return;const n=[e.offsetX,e.offsetY];if(D2.size===1){mov+=Math.abs(n[0]-a[0])+Math.abs(n[1]-a[1]);if(mov>4){v.x-=(n[0]-a[0])/esc();v.y-=(n[1]-a[1])/esc();ajusta()}}D2.set(e.pointerId,n);
-  if(D2.size===2){mov=99;const[p,q]=[...D2.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pin)zoom(Math.log2(d/pin),(p[0]+q[0])/2,(p[1]+q[1])/2);pin=d}};
- cv.onpointerup=e=>{if(D2.size===1&&mov<=4)toca(e.offsetX,e.offsetY);D2.delete(e.pointerId);pin=0};cv.onpointercancel=e=>{D2.delete(e.pointerId);pin=0};
+  const a=D2.get(e.pointerId);if(!a){cv.style.cursor=o.agarra?.(e.offsetX,e.offsetY,(la,lo)=>[ex(X(lo)),ey(Y(la))])?"move":"";return}const n=[e.offsetX,e.offsetY];if(D2.size===1){mov+=Math.abs(n[0]-a[0])+Math.abs(n[1]-a[1]);if(mov>4&&agarrado)agarrado.mueve(...aqui(e));else if(mov>4){v.x-=(n[0]-a[0])/esc();v.y-=(n[1]-a[1])/esc();ajusta()}}D2.set(e.pointerId,n);
+  if(D2.size===2){agarrado=null;mov=99;const[p,q]=[...D2.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pin)zoom(Math.log2(d/pin),(p[0]+q[0])/2,(p[1]+q[1])/2);pin=d}};
+ cv.onpointerup=e=>{if(!D2.has(e.pointerId))return;if(agarrado&&mov>4)agarrado.suelta(...aqui(e));agarrado=null;if(D2.size===1&&mov<=4)toca(e.offsetX,e.offsetY);D2.delete(e.pointerId);pin=0};cv.oncontextmenu=e=>{e.preventDefault();D2.clear();pin=0;agarrado=null;menuSitio(e.offsetX,e.offsetY,aqui(e))};
+ cv.onpointercancel=e=>{agarrado=null;D2.delete(e.pointerId);pin=0};
  cv.ondblclick=e=>zoom(1,e.offsetX,e.offsetY);cv.addEventListener("wheel",e=>{e.preventDefault();zoom(lim(-e.deltaY*(e.deltaMode?.06:.0025),-1,1),e.offsetX,e.offsetY)},{passive:false});
  cv.onkeydown=e=>{const p=80/esc(),k={ArrowLeft:()=>v.x-=p,ArrowRight:()=>v.x+=p,ArrowUp:()=>v.y-=p,ArrowDown:()=>v.y+=p,"+":()=>zoom(.5),"=":()=>zoom(.5),"-":()=>zoom(-.5)}[e.key];if(k){e.preventDefault();k();ajusta()}};
  caja.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.fullscreenElement){e.stopPropagation();if(!$m("res").hidden)$m("res").hidden=true;else cierra()}});
  new ResizeObserver(tamano).observe(caja);oscuro=Tema.oscuro();addEventListener("tema",()=>{oscuro=Tema.oscuro();repinta()})}
+/* botón derecho, o pulsación larga: copiar la posición de ese sitio */
+function menuSitio(x,y,[la,lo]){caja.querySelector(".m-menu")?.remove();const m=document.createElement("div");m.className="m-menu";m.setAttribute("role","menu");
+ for(const[n,t]of[[_("Copiar GPS"),la.toFixed(5)+", "+lo.toFixed(5)],[_("Copiar localizador"),loc(la,lo,10)]]){const b=document.createElement("button"),s=document.createElement("span");b.type="button";b.setAttribute("role","menuitem");s.textContent=t;b.append(n,s);b.onclick=async()=>{b.disabled=true;try{o.copia?o.copia(t):await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;caja.append(a);a.select();document.execCommand("copy");a.remove()}s.textContent=_("Copiado");setTimeout(()=>m.remove(),700)};m.append(b)}
+ m.onkeydown=e=>{const b=[...m.children],i=b.indexOf(document.activeElement);if(e.key==="Escape"){e.stopPropagation();m.remove();cv.focus()}else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();b[1-i].focus()}};
+ caja.append(m);m.style.left=Math.max(4,Math.min(x,W-m.offsetWidth-6))+"px";m.style.top=Math.max(4,Math.min(y,H-m.offsetHeight-6))+"px";m.firstChild.focus()}
 let antes;
-function cierra(){o.alCerrar?.();if(document.fullscreenElement)document.exitFullscreen();caja.hidden=true;antes?.focus?.()}
+function cierra(){caja.querySelector(".m-menu")?.remove();o.alCerrar?.();if(document.fullscreenElement)document.exitFullscreen();caja.hidden=true;antes?.focus?.()}
 /* op: yo, zona, estaciones [{nombre,nota,zona,clase: directa|indirecta|sin,vias,detalle}], ver: nombre, abre(nombre), pon(zona), elige(zona) */
 async function abre(op){const primera=!caja;if(primera)monta();antes=document.activeElement;o=op;sel=null;$m("ficha").hidden=true;caja.hidden=false;tamano();leyenda();
  const p=o.zona&&centro(o.zona);if(primera&&p)va(p[0],p[1],7.4);else if(o.elige&&p)va(p[0],p[1],10.5);const ve=o.ver&&(o.estaciones||[]).find(e=>e.nombre===o.ver);if(ve){const q=centro(ve.zona);va(q[0],q[1],ve.zona.length>6?14:9)}cv.focus({preventScroll:true});
  if(!D){try{await(carga??=datos());$m("esp").hidden=true}catch(e){carga=null;$m("esp").textContent=_("No se pudo cargar el mapa: {e}",{e:e.message})}}if(ve)ficha(ve.zona,ve);repinta()}
-/* op, además: fondo(cx,vista) y capa(cx,xy,etiqueta) dibujan debajo y encima; toque(lat,lon) se queda el toque si devuelve algo; ir(zona,nombre) */
+/* op, además: agarra(x,y,xy) devuelve {mueve(lat,lon), suelta(lat,lon)} si hay algo que arrastrar; copia(texto); fondo(cx,vista) y capa(cx,xy,etiqueta) dibujan debajo y encima; toque(lat,lon) se queda el toque si devuelve algo; ir(zona,nombre) */
 return{abre,cierra,repinta,esquinas:()=>[[LAT(Math.max(0,v.y-H/2/esc())),LON(v.x-W/2/esc())],[LAT(Math.min(1,v.y+H/2/esc())),LON(v.x+W/2/esc())]],caja:()=>caja,encuadra,abierto:()=>!!caja&&!caja.hidden,listo:()=>D?lugares.length:0,actualiza:x=>{if(caja&&!caja.hidden){Object.assign(o,x);leyenda();repinta()}},loc,casilla,centro,rumbo,_v:()=>v,_va:va}})();

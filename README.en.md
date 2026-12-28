@@ -40,7 +40,7 @@ Download the file for your system from [Releases](../../releases/latest). It ope
 | System | File | How to open it |
 |---|---|---|
 | **Linux** (2018 or later) | `…-linux-x86_64.AppImage`<br>`…-linux-aarch64.AppImage` (64-bit Raspberry Pi) | `chmod +x RadioChat-*.AppImage`, then double-click |
-| **Windows** 10 and 11, 64-bit | `…-windows-x64-portable.zip` | Unzip and open `RadioChat.exe`. Nothing is installed; your data stays in the `datos` folder |
+| **Windows** 10 and 11, 64-bit | `…-windows-x64-portable.zip` | Unzip and open `RadioChat.exe`. Nothing is installed |
 | **macOS** 10.15 or later, Intel | `…-macos-intel.dmg` | Drag RadioChat to Applications |
 | **macOS** 11 or later, M series | `…-macos-apple-silicon.dmg` | Drag RadioChat to Applications |
 
@@ -102,6 +102,21 @@ crossed a bridge does not cross again. JS8Call takes 1 to 3 minutes per message:
 
 > On PMR446 many countries do not allow data, or base stations and repeaters. Check your rules before using the bridge there.
 
+## Long messages, notes and backup
+- **Long messages** go in up to 9 parts, like SMS. Each part is confirmed on its own; the other side sees one message and can ask for a missing part.
+- **My notes:** a conversation with yourself that is never transmitted. **Search** inside any conversation with the magnifying glass.
+- **Backup:** ☰ → *Save a backup*. It holds messages, contacts, settings and remote-control keys, and opens on Android too.
+- **Data:** `~/.local/share/radiochat` and `~/.config/radiochat` on Linux, `~/Library/Application Support/RadioChat` on macOS, AppData on Windows.
+  On a USB stick, create an empty `portable.txt` next to `RadioChat.exe`.
+
+## Weather alerts by radio
+Someone in the hills without coverage asks by radio, and the computer at home answers with AEMET's official alerts (Spain) for their position.
+No AI involved: RadioChat reads the data from [mcp-meteo](https://github.com/maxlinux2000/mcp-meteo), installed on the same computer, and starts it if needed.
+
+- **Ask:** the `METEO?` button, or on a phone tap the station's name → *Ask for the weather alerts here*. RadioChat and Rattlegram modes.
+- **Warn everyone:** *Settings → Warn everyone of bad weather in my area*: when an alert appears or changes, hourly while it lasts, and when it ends. Off by default.
+- Without Internet, with data over an hour old or outside the area covered, it says UNKNOWN, never "no alerts".
+
 ## Remote control
 The **Remote** button opens a bar on the right. Use it to pause and resume a repeater of yours by radio, without climbing the hill.
 
@@ -158,7 +173,7 @@ The connection is not encrypted: do not expose it to the Internet. `--help` list
 The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: it builds and tests every change, and publishes a
 release when you push a tag. The tag must match `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.17.0 && git push origin v0.17.0
+git tag v0.19.0 && git push origin v0.19.0
 ```
 To run it from source on Debian or Ubuntu: `bash instalar.sh`, then `./radiochat`.
 

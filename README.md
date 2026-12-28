@@ -40,7 +40,7 @@ Descarga el archivo de tu sistema en [Releases](../../releases/latest). Se abre 
 | Sistema | Archivo | Cómo se abre |
 |---|---|---|
 | **Linux** (2018 o posterior) | `…-linux-x86_64.AppImage`<br>`…-linux-aarch64.AppImage` (Raspberry Pi de 64 bits) | `chmod +x RadioChat-*.AppImage` y doble clic |
-| **Windows** 10 y 11, 64 bits | `…-windows-x64-portable.zip` | Descomprime y abre `RadioChat.exe`. No se instala; los datos quedan en la carpeta `datos` |
+| **Windows** 10 y 11, 64 bits | `…-windows-x64-portable.zip` | Descomprime y abre `RadioChat.exe`. No se instala. Para llevarlo en un USB, crea al lado un `portable.txt` vacío |
 | **macOS** 10.15 o posterior, Intel | `…-macos-intel.dmg` | Arrastra RadioChat a Aplicaciones |
 | **macOS** 11 o posterior, serie M | `…-macos-apple-silicon.dmg` | Arrastra RadioChat a Aplicaciones |
 
@@ -102,6 +102,33 @@ puente no vuelve a cruzar. JS8Call tarda de 1 a 3 minutos por mensaje: si el wal
 
 > En PMR446 muchos países no admiten datos, ni estaciones fijas o repetidores. Consulta tu normativa antes de usar el puente ahí.
 
+## Mensajes largos, notas y copia de seguridad
+- **Mensajes largos:** si pasan de 128 letras salen en partes, como los SMS, hasta 9. Antes de enviar se ve cuántas son y cuánto tardarán. Cada una se
+  confirma por separado y al otro lado se ven como un solo mensaje. Si falta alguna, se puede pedir. Las versiones anteriores leen las partes sueltas.
+- **Mis notas:** una conversación contigo mismo que nunca se transmite. Con ⋮ se guarda en ella cualquier mensaje, o se manda una nota a otra estación.
+- **Buscar:** la lupa de cada conversación. No distingue acentos ni mayúsculas.
+- **Copia de seguridad:** ☰ → *Guardar una copia*. Lleva mensajes, agenda, ajustes, fondo y claves del mando, y se abre también en Android.
+
+| Dónde está | Linux | macOS | Windows |
+|---|---|---|---|
+| Mensajes, agenda y relieve | `~/.local/share/radiochat` | `~/Library/Application Support/RadioChat` | `%LOCALAPPDATA%\RadioChat` |
+| Ajustes y claves del mando | `~/.config/radiochat` | igual | `%APPDATA%\RadioChat` |
+| Registro | `~/.local/state/radiochat` | `~/Library/Logs/RadioChat` | `%LOCALAPPDATA%\RadioChat` |
+
+## Avisos del tiempo por radio
+Quien está en el monte sin cobertura pregunta por radio, y el ordenador de casa le contesta con los avisos oficiales de AEMET para su posición.
+No hay IA de por medio: RadioChat lee los datos de [mcp-meteo](https://github.com/maxlinux2000/mcp-meteo), instalado en el mismo ordenador
+(`~/IA/MCP/meteo`, o `$IA_DIR/MCP/meteo`). Si no está en marcha, lo arranca; al salir para solo el que arrancó.
+
+- **Preguntar:** desde un ordenador, el botón `METEO?`; desde un móvil, toca el nombre de la estación → *Pedir los avisos del tiempo aquí*.
+  También vale escribir `METEO? IN80DK`. Funciona en los modos RadioChat y Rattlegram.
+- **Avisar a todos:** *Ajustes → Avisar a todos del mal tiempo en mi zona*. Transmite cuando aparece o cambia un aviso, cada hora mientras dure
+  y al terminar. Viene apagado.
+- **Tres respuestas distintas:** el aviso, «sin avisos oficiales» o «NO SE SABE». Sin Internet, con datos de más de una hora o fuera de la
+  zona vigilada nunca dice que no haya avisos. Siempre va la hora del dato.
+
+Son avisos por comarcas, no una previsión de tu valle. Si ves tormenta, no esperes a la radio.
+
 ## Mando a distancia
 El botón **Mando** abre una barra a la derecha. Sirve para parar y reanudar por radio un repetidor tuyo, sin subir al monte.
 
@@ -158,7 +185,7 @@ La conexión no va cifrada: no la expongas a Internet. `--help` muestra las dem�
 El resultado queda en `salida/`. En GitHub lo hace todo `.github/workflows/paquetes.yml`: con cada cambio compila y prueba, y al subir
 una etiqueta publica la versión. La etiqueta debe coincidir con `VERSION` en `nucleo/comun.py`:
 ```
-git tag v0.17.0 && git push origin v0.17.0
+git tag v0.19.0 && git push origin v0.19.0
 ```
 Para usarlo desde el código en Debian o Ubuntu: `bash instalar.sh` y `./radiochat`.
 

@@ -69,7 +69,7 @@ def _png_zonas(v):
 class Relieve:
     def __init__(self, carpeta, origen=ORIGEN):
         self.carpeta, self.origen = Path(carpeta), origen
-        self.celdas, self.cerrojo = {}, threading.Lock()
+        self.celdas, self.clases, self.cerrojo = {}, {}, threading.Lock()
         self.cola, self.actual, self.hecho, self.error, self.hilo = [], "", 0, "", None
 
     # -------------------------------------------------------- lectura
@@ -148,11 +148,57 @@ class Relieve:
         alfa[nada] = 0
         return _png(alfa, np.where(luz < 0, 0, 255).astype(np.uint8))
 
-    def cobertura(self, a, ha, hb, mhz, km):
-        """Qué se ve desde a, con la misma regla que LOS.analyze, para una antena de hb metros en cada sitio de alrededor.
+    def cobertura(self, sitios, hb, mhz, km):
+        """Qué se ve desde uno o varios sitios [(lat, lon, altura de su antena)], con la misma regla que LOS.analyze, para una antena de
+        hb metros en cada punto de alrededor. Con varios, en cada punto cuenta el que mejor llega: así se ven los huecos que quedan.
 
         dict(png, norte, sur, este, oeste, faltan). Verde: libre el 60 % de la zona de Fresnel. Amarillo: se ve, pero menos libre. Rojo: tapado.
         """
+        faltan, hechos, g = set(), [], math.degrees(km * 1000 / R)
+        for la, lo, ha in sitios:
+            k = (la, lo, ha, hb, mhz, km)
+            c, f = self.clases.pop(k, None) or self._clases((la, lo), ha, hb, mhz, km)
+            faltan.update(f)
+            if c is not None:
+                if not f:
+                    self.clases[k] = c, f         # añadir otro repetidor no obliga a calcular los de antes
+                    while len(self.clases) > 12:
+                        self.clases.pop(next(iter(self.clases)))
+                hechos.append((la, lo, c))
+        faltan = sorted(faltan)
+        if not hechos:
+            return dict(faltan=faltan)
+        # de rumbo y distancia a un cuadro en la proyección del mapa
+        def merc(f):
+            return math.asinh(math.tan(math.radians(f)))
+        cajas = [(min(84.0, la + g), max(-84.0, la - g), lo - an, lo + an) for la, lo, __ in hechos
+                 for an in [g / max(.05, math.cos(math.radians(min(84, abs(la) + g))))]]
+        ne, su, oe, es = max(c[0] for c in cajas), min(c[1] for c in cajas), min(c[2] for c in cajas), max(c[3] for c in cajas)
+        ancho, alto = math.radians(es - oe), merc(ne) - merc(su)
+        t = 2200 / max(ancho, alto)
+        L, A = max(2, round(ancho * t)), max(2, round(alto * t))
+        filas = np.arctan(np.sinh(merc(ne) - (np.arange(A) + .5) / A * alto))
+        cols = np.radians(oe) + (np.arange(L) + .5) / L * ancho
+        sale = np.zeros((A, L), np.uint8)
+        for (la, lo, clase), (n1, s1, o1, e1) in zip(hechos, cajas):
+            f = slice(*np.searchsorted(-filas, [-math.radians(n1), -math.radians(s1)]))
+            c = slice(*np.searchsorted(cols, [math.radians(o1), math.radians(e1)]))
+            v = self._en_plano(clase, math.radians(la), filas[f, None], cols[None, c] - math.radians(lo), km)
+            antes = sale[f, c]
+            sale[f, c] = np.where((v > 0) & ((antes == 0) | (v < antes)), v, antes)
+        return dict(faltan=faltan, png="data:image/png;base64," + base64.b64encode(_png_zonas(sale)).decode(), norte=ne, sur=su, oeste=oe, este=es)
+
+    @staticmethod
+    def _en_plano(clase, la, p, q, km):
+        rayos, n = clase.shape[0], clase.shape[1] - 1
+        dist = 2 * R * np.arcsin(np.sqrt(np.sin((p - la) / 2) ** 2 + math.cos(la) * np.cos(p) * np.sin(q / 2) ** 2))
+        rumbo = np.arctan2(np.sin(q) * np.cos(p), math.cos(la) * np.sin(p) - math.sin(la) * np.cos(p) * np.cos(q))
+        v = clase[np.round(rumbo / (2 * np.pi) * rayos).astype(int) % rayos, np.minimum(np.round(dist / (km * 1000 / n)).astype(int), n)]
+        v[dist > km * 1000] = 0
+        return v
+
+    def _clases(self, a, ha, hb, mhz, km):
+        """(tabla de rumbo y distancia: 1 bien, 2 justo, 3 tapado y 0 no se sabe; celdas que faltan). Tabla None si falta el propio sitio."""
         n, rayos, k2r = 800, 1440, 2 * 4 / 3 * R
         paso = km * 1000 / n
         d = np.arange(n + 1) * paso
@@ -168,7 +214,7 @@ class Relieve:
         faltan = sorted(c for c in {nombre(int(p), int((q + 180) % 360 - 180)) for p, q in {*zip(np.floor(y).ravel().astype(int).tolist(), np.floor(x).ravel().astype(int).tolist())}}
                         if not self.tiene(c))
         if sin[0, 0]:
-            return dict(faltan=faltan)
+            return None, faltan
         h = np.nan_to_num(h)
         suelo, alto = h[:, :, sub // 2].astype(np.float32), h.max(2).astype(np.float32)
         alto[:, 0] = suelo[:, 0]
@@ -190,17 +236,7 @@ class Relieve:
         clase[:, 3::2] = clase[:, 2:-1:2]
         clase[sin] = 0
         clase[np.maximum.accumulate(sin, 1)] = 0  # más allá de un hueco no se sabe
-        # de rumbo y distancia a un cuadro en la proyección del mapa
-        L, g = 1100, math.degrees(km * 1000 / R)
-        merc = lambda f: math.asinh(math.tan(math.radians(f)))
-        ne, su, an = min(84.0, a[0] + g), max(-84.0, a[0] - g), g / max(.05, math.cos(math.radians(min(84, abs(a[0]) + g))))
-        p = np.arctan(np.sinh(np.linspace(merc(ne), merc(su), 2 * L + 1)[1::2]))[:, None]
-        q = np.radians(np.linspace(-an, an, 2 * L + 1)[1::2])[None, :]
-        dist = 2 * R * np.arcsin(np.sqrt(np.sin((p - la) / 2) ** 2 + math.cos(la) * np.cos(p) * np.sin(q / 2) ** 2))
-        rumbo = np.arctan2(np.sin(q) * np.cos(p), math.cos(la) * np.sin(p) - math.sin(la) * np.cos(p) * np.cos(q))
-        v = clase[np.round(rumbo / (2 * np.pi) * rayos).astype(int) % rayos, np.minimum(np.round(dist / paso).astype(int), n)]
-        v[dist > km * 1000] = 0
-        return dict(faltan=faltan, png="data:image/png;base64," + base64.b64encode(_png_zonas(v)).decode(), norte=ne, sur=su, oeste=a[1] - an, este=a[1] + an)
+        return clase, faltan
 
     # -------------------------------------------------------- descarga
     def tiene(self, c):
@@ -234,6 +270,7 @@ class Relieve:
         self.cancela()
         with self.cerrojo:
             self.celdas.clear()
+            self.clases.clear()
         for f in self.carpeta.glob("*.hgt"):
             try:
                 f.unlink()

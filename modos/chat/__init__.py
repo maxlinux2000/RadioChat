@@ -23,7 +23,7 @@ class ModoChat(Modo):
                       _("Al recibir se reconocen todas. Si no hay respuesta, baja sola."),
                       [(v.clave, _("{nombre}: {s} s por trama, {hz} Hz", nombre=v.nombre, s=round(v.segundos, 1), hz=round(v.ancho)))
                        for v in VELOCIDADES])]
-    preguntas = [("INFO?", _("Pide su texto de información")), ("SNR?", _("Con qué señal te recibe")),
+    preguntas = [("METEO?", _("Pide los avisos de AEMET en tu zona")), ("INFO?", _("Pide su texto de información")), ("SNR?", _("Con qué señal te recibe")),
                  ("HEARING?", _("A quién oye"))]
 
     def __init__(self, est):
@@ -182,6 +182,8 @@ class ModoChat(Modo):
             self.est.mira.set()
         if otro == m["autor"]:
             self._contesta(m, t)
+        elif otro == autor and self.activo:       # ha cruzado un puente
+            self.est.consulta(autor, texto, self.clave)
 
     def puente_entregado(self, autor, ref, destino):
         self.est.guarda(red=self.clave, tipo="recibo", otro=autor, mio=0, texto="", hora=time.time(), estado="cola",
@@ -190,6 +192,8 @@ class ModoChat(Modo):
     def _contesta(self, m, t):
         """Consultas al estilo de JS8Call: responde la estación, sin operador."""
         q = m["texto"].strip().upper()
+        if self.activo and self.est.consulta(m["autor"], m["texto"], self.clave):
+            return
         if not self.activo or not self.est.cfg["contesta"] or q not in ("INFO?", "SNR?", "HEARING?", "GRID?"):
             return
         if not self.est.puede_contestar(m["autor"]):

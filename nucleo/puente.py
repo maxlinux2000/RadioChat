@@ -16,7 +16,7 @@ RE_ANTES = re.compile(r"^([A-Z0-9/]{3,9})> ?(.+)$", re.S)
 RE_DETRAS = re.compile(r"^(.+?)\s*\*DE\* ([A-Z0-9/]{3,9})$", re.S)
 CONSULTAS = re.compile(r"^(INFO|SNR|HEARING|GRID|STATUS|AGN|QUERY MSGS|QUERY MSG)\b.{0,12}\?$|^QUERY |^(ACK|YES|NO)$|"
                        r"^(INFO|SNR|HEARING|GRID|STATUS|HEARTBEAT|CQ)\b[: ]", re.I)
-COLA = 5                                          # como mucho, mensajes de puente esperando turno en cada radio
+COLA = 12                                         # como mucho, mensajes de puente esperando turno en cada radio
 
 
 def autor_real(texto):

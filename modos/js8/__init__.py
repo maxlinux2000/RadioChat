@@ -39,7 +39,7 @@ class ModoJS8(Modo):
         Ajuste("buzon", _("Hacer de buzón"), 1, "si", _("Guarda mensajes que otros dejen para terceros y se los entrega.")),
         Ajuste("estado", _("Texto de STATUS"), "", "texto", _("Es lo que se contesta a quien pregunte STATUS?"), maximo=60),
         Ajuste("hz", _("Frecuencia de audio"), 1500, "numero", minimo=500, maximo=2500, oculto=True)]
-    preguntas = [("INFO?", _("Pide su texto de información")), ("SNR?", _("Con qué señal te recibe")),
+    preguntas = [("METEO?", _("Pide los avisos de AEMET en tu zona")), ("INFO?", _("Pide su texto de información")), ("SNR?", _("Con qué señal te recibe")),
                  ("HEARING?", _("A quién oye")), ("QUERY MSGS", _("Pregunta si guarda mensajes para ti"))]
 
     def __init__(self, est):
@@ -157,7 +157,9 @@ class ModoJS8(Modo):
             return
         if orden == "MSG" and m["entero"] and not grupo:
             self._responde(camino, "ACK", t)
-        elif orden in ("SNR?", "?"):
+        if orden in ("", "MSG") and m["entero"] and not grupo and est.consulta(autor, texto, self.clave):
+            return
+        if orden in ("SNR?", "?"):
             self._responde(camino, f"SNR {self._snr(t)}", t)
         elif orden == "INFO?" and est.cfg["info"]:
             self._responde(camino, "INFO " + js.limpia(est.cfg["info"]), t)

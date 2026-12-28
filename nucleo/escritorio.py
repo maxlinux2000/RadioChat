@@ -4,7 +4,7 @@ import shutil
 import subprocess
 import webbrowser
 from pathlib import Path
-from .sistema import RECURSOS
+from .sistema import MAC, RECURSOS, WINDOWS
 
 ENTRADA = """[Desktop Entry]
 Type=Application
@@ -23,7 +23,7 @@ Categories=Network;HamRadio;
 """
 
 
-def _limpio():
+def entorno():
     """El entorno sin lo que añade el AppImage: el navegador lo hereda y puede vivir más que nosotros."""
     return {k: v for k, v in os.environ.items() if k not in ("APPDIR", "APPIMAGE", "ARGV0", "OWD", "RADIOCHAT_PORTAUDIO",
                                                              "APPIMAGE_EXTRACT_AND_RUN")}
@@ -34,7 +34,7 @@ def _lanza(*orden):
     if not shutil.which(orden[0]):
         return False
     try:
-        p = subprocess.Popen(orden, env=_limpio(), start_new_session=True, stdin=subprocess.DEVNULL,
+        p = subprocess.Popen(orden, env=entorno(), start_new_session=True, stdin=subprocess.DEVNULL,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return p.wait(8) == 0
     except subprocess.TimeoutExpired:             # el navegador ha arrancado y sigue abierto
@@ -49,6 +49,16 @@ def abre(url):
         return True
     _lanza("notify-send", "RadioChat", url)
     return False
+
+
+def abre_carpeta(d):
+    """En el explorador de archivos de cada sistema."""
+    if WINDOWS:
+        os.startfile(d)                           # noqa: S606
+        return True
+    if MAC:
+        return subprocess.run(["open", str(d)], check=False).returncode == 0
+    return _lanza("xdg-open", str(d)) or _lanza("gio", "open", str(d))
 
 
 def _escribe(f, datos):
@@ -73,7 +83,7 @@ def registra():
         _escribe(casa / "applications/radiochat.desktop", ENTRADA.format(
             # con un % en la ruta, GNOME la busca sin deshacer el %% y no la encuentra: por eso va a través de env
             orden=("env " if "%" in q else "") + f'"{q}"', ruta=imagen.replace("\\", "\\\\"), icono=str(icono).replace("\\", "\\\\")).encode())
-        subprocess.run(["gio", "set", imagen, "metadata::custom-icon", icono.as_uri()], env=_limpio(), timeout=5,
+        subprocess.run(["gio", "set", imagen, "metadata::custom-icon", icono.as_uri()], env=entorno(), timeout=5,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
         os.utime(imagen)                          # para que una carpeta ya abierta vuelva a mirar el icono
     except (OSError, subprocess.TimeoutExpired):

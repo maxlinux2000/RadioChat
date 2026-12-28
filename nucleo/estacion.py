@@ -11,9 +11,12 @@ import time
 from pathlib import Path
 import modos
 from .audio import huella_tarjetas, lista_dispositivos
-from .comun import MAX_NOTA, MAX_TEXTO, RE_LOCALIZADOR, TODOS, VERSION, VIGENCIA, distancia_km, grupo_valido, indicativo_valido
+from .comun import MAX_APUNTE, MAX_NOTA, MAX_TEXTO, NOTAS, RE_LOCALIZADOR, TODOS, VERSION, VIGENCIA, distancia_km, grupo_valido, indicativo_valido
 from .idioma import _
+from . import copia, partes
+from .carpetas import escribe
 from .mando import Mando
+from .meteo import Meteo
 from .puente import Puente
 from .radio import Parado, Radio  # noqa: F401  (Parado lo usa radiochat.py)
 
@@ -24,7 +27,7 @@ RADIO = dict(audio_e="", audio_s="", nivel=50, ptt="vox", ptt_puerto="", ptt_lin
 # el VOX de un walkie tarda en abrir más que el de una emisora
 RADIO2 = {**RADIO, "previo_ms": 600, "activa": 0, "red": "rattlegram"}
 POR_DEFECTO = dict(**RADIO, indicativo="", localizador="", info="", grupos="", red1="", puente=0,
-                   anuncio_min=15, reenvio=1, contesta=1, caduca_h=72, red=MODOS[0].clave,
+                   anuncio_min=15, reenvio=1, contesta=1, meteo=0, caduca_h=72, red=MODOS[0].clave,
                    fondo="radio", fondo_v=0,
                    mando="", mando_n=0, parado=0, llaves={})       # fondo de las conversaciones; fondo_v > 0: hay imagen propia
 
@@ -94,7 +97,7 @@ def valida_config(c):
         for r in (d, r2):
             for k, a, b in (("nivel", 1, 100), ("previo_ms", 0, 2000)):
                 r[k] = min(b, max(a, int(r[k])))
-        for k, a, b in (("anuncio_min", 0, 240), ("reenvio", 0, 1), ("contesta", 0, 1), ("caduca_h", 1, 168), ("puente", 0, 1)):
+        for k, a, b in (("anuncio_min", 0, 240), ("reenvio", 0, 1), ("contesta", 0, 1), ("meteo", 0, 1), ("caduca_h", 1, 168), ("puente", 0, 1)):
             d[k] = min(b, max(a, int(d[k])))
         for m in MODOS:
             for x in m.ajustes:
@@ -103,20 +106,23 @@ def valida_config(c):
         raise ValueError(_("Hay un número no válido")) from None
     except ValueError as e:
         raise ValueError(_("Hay un número no válido") if "invalid literal" in str(e) else str(e)) from None
+    if d["meteo"] and not d["localizador"]:
+        raise ValueError(_("Para avisar del mal tiempo hace falta tu zona"))
     if 0 < d["anuncio_min"] < 5:
         d["anuncio_min"] = 5
     return d
 
 
 class Estacion:
-    def __init__(self, carpeta, avisa, audio=None, agil=False):
+    def __init__(self, carpeta, avisa, audio=None, agil=False, ajustes=None):
         self.carpeta = Path(carpeta)
         self.carpeta.mkdir(parents=True, exist_ok=True)
         # audio simulado: uno para todo, o {"cb": ..., "pmr": ...}. None: las tarjetas de verdad
         self.avisa, self.simulado = avisa, audio
         # en el laboratorio los cambios se difunden enseguida; en el aire, cada 5 min como mucho
         self.pausa_anuncio, self.retraso_anuncio = (12, (2, 8)) if agil else (300, (15, 60))
-        f = self.carpeta / "config.json"
+        self.ajustes = Path(ajustes or carpeta)  # va aparte porque lleva claves
+        f = self.ajustes / "config.json"
         self.cfg = completa_config(json.loads(f.read_text("utf8")) if f.exists() else {})
         self.bd = sqlite3.connect(self.carpeta / "radiochat.db", check_same_thread=False)
         self.bd.row_factory = sqlite3.Row
@@ -147,7 +153,7 @@ class Estacion:
         self.tareas = set()
         self.radios = [Radio(self, 0)]
         self.modos = {m.clave: m(self.radios[0]) for m in MODOS}
-        self.puente, self.mando = Puente(self), Mando(self)
+        self.puente, self.mando, self.meteo = Puente(self), Mando(self), Meteo(self)
         self._reparte()
 
     def __getattr__(self, nombre):
@@ -203,6 +209,7 @@ class Estacion:
             await r.arranca()
         if not self.simulado:
             self.tarea(self._vigila_tarjetas())
+            self.tarea(self.meteo.vigila())
 
     def tarea(self, c):
         t = asyncio.create_task(c)
@@ -260,7 +267,7 @@ class Estacion:
         self.bd.close()
 
     def _graba_config(self):
-        (self.carpeta / "config.json").write_text(json.dumps(self.cfg, ensure_ascii=False, indent=1), "utf8")
+        escribe(self.ajustes / "config.json", json.dumps(self.cfg, ensure_ascii=False, indent=1).encode())
 
     def pon_fondo(self, cual, imagen=None):
         """Fondo de las conversaciones: radio, propio o liso. No toca el audio ni corta lo que se transmita."""
@@ -317,7 +324,10 @@ class Estacion:
                 c["radio2"][a] = v
             elif a and m in c["modos"] and a in c["modos"][m]:
                 c["modos"][m][a] = v
-        d = valida_config(c)
+        await self._estrena(valida_config(c))
+
+    async def _estrena(self, d):
+        """Pone en marcha una configuración ya comprobada."""
         self.calla()
         antes = list(self.radios)
         async with contextlib.AsyncExitStack() as pila:
@@ -443,10 +453,69 @@ class Estacion:
         m = self.modos[red or self.cfg["red"]]
         if not (otro == TODOS or indicativo_valido(otro) or grupo_valido(otro) or m.admite(otro)):
             raise ValueError(_("Nombre de estación o de grupo no válido"))
-        if not texto or len(texto) > MAX_TEXTO:
-            raise ValueError(_("El texto debe tener entre 1 y {n} caracteres", n=MAX_TEXTO))
-        self.guarda(**{**dict(otro=otro, mio=1, hora=time.time(), estado="cola", autor=self.yo, auto=auto, red=m.clave),
-                       **m.prepara(otro, texto, via)})
+        for p in self._trozos(m, otro, texto, via):
+            self.guarda(**{**dict(otro=otro, mio=1, hora=time.time(), estado="cola", autor=self.yo, auto=auto, red=m.clave), **p})
+
+    def _trozos(self, m, otro, texto, via):
+        """Lo que hay que mandar: un mensaje o, si no cabe en uno, sus partes."""
+        if not texto:
+            raise ValueError(_("Escribe algo"))
+        try:
+            if len(texto) <= MAX_TEXTO:
+                return [m.prepara(otro, texto, via)]
+        except ValueError:                        # con acentos y símbolos puede no caber aunque sea corto
+            if len(texto) < 60:
+                raise
+        v = partes.trocea(texto)
+        if not v:
+            raise ValueError(_("El mensaje es demasiado largo: caben unas 900 letras. Mándalo en dos veces"))
+        return [m.prepara(otro, t, via) for t in v]
+
+    def consulta(self, de, texto, red):
+        """Lo que contesta la estación, no el modo: el tiempo y las partes que a alguien le faltan. True si era eso."""
+        p = partes.RE_PIDE.match(texto.strip().upper())
+        if not p:
+            return self.meteo.pide(de, texto, red)
+        if self.puede_contestar(de):
+            for f in self.bd.execute("select n, texto from mensajes where mio=1 and tipo='msg' and red=? and hora>? and estado in "
+                                     "('enviado','fallo','espera','cancelado') and (otro=? or otro=? or otro like '@%') and texto like ? order by n",
+                                     (red, time.time() - self.cfg["caduca_h"] * 3600, de, TODOS, f"(_/_ {p[1]})%")).fetchall():
+                if partes.RE_PARTE.match(f["texto"])[1] in p[2].split(","):
+                    self._cambia(f["n"], "cola", ("enviado", "fallo", "espera", "cancelado"))
+        return True
+
+    # -------------------------------------------------------- notas: una conversación con uno mismo. Nunca se transmite
+    def apunta(self, texto):
+        texto = texto.strip()
+        if not texto or len(texto) > MAX_APUNTE:
+            raise ValueError(_("La nota debe tener entre 1 y {n} caracteres", n=MAX_APUNTE))
+        self.guarda(otro=NOTAS, mio=1, texto=texto, hora=time.time(), estado="nota", autor=self.yo, red=self.cfg["red"], leido=1)
+
+    def borra_nota(self, n):
+        self.bd.execute("delete from mensajes where n=? and otro=?", (n, NOTAS))
+        self.bd.commit()
+        self.avisa(dict(t="borrado", n=n))
+
+    def historial(self, otro):
+        """La conversación entera, para buscar en ella: al abrir la página solo se cargan los últimos mensajes."""
+        return [self._para_web(m) for m in self.bd.execute("select * from (select * from mensajes where tipo='msg' and otro=? order by n desc "
+                                                           "limit 20000) order by n", (otro,))]
+
+    async def importa(self, datos):
+        """Recupera una copia de seguridad. Devuelve cuántos mensajes ha añadido."""
+        d = await asyncio.to_thread(copia.lee, datos)
+        try:
+            cfg = copia.ajustes(self, d)
+            nueva = valida_config({**cfg, "simulado": 1}) if cfg["indicativo"] else completa_config(cfg)
+        except (TypeError, AttributeError, KeyError):
+            raise ValueError(_("Ese archivo no es una copia de RadioChat, o está dañado")) from None
+        n = copia.une(self, d)
+        if d["fondo"] and d["copia"]["programa"] == "ordenador":
+            (self.carpeta / "fondo.img").write_bytes(d["fondo"])
+        elif not (self.carpeta / "fondo.img").exists():
+            nueva.update(fondo="radio" if nueva["fondo"] == "propio" else nueva["fondo"], fondo_v=0)
+        await self._estrena(nueva)
+        return n
 
     def reintenta(self, n):
         f = self.bd.execute("select * from mensajes where n=?", (n,)).fetchone()
@@ -580,6 +649,16 @@ class Estacion:
     def duracion(self, otro, texto, via=""):
         """Segundos en antena, o el motivo por el que no se puede."""
         try:
-            return self.elegido.duracion(otro, texto.strip(), via)
+            m, v = self.elegido, None
+            try:
+                if len(texto) <= MAX_TEXTO:
+                    return m.duracion(otro, texto.strip(), via)
+            except ValueError:
+                if len(texto) < 60:
+                    raise
+            v = partes.trocea(texto.strip())
+            if not v:
+                raise ValueError(_("El mensaje es demasiado largo: caben unas 900 letras. Mándalo en dos veces"))
+            return dict(s=round(sum(m.duracion(otro, t, via)["s"] for t in v), 1), partes=len(v))
         except ValueError as e:
             return dict(error=str(e))

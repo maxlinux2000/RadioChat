@@ -2,8 +2,10 @@
 import math
 import re
 
-VERSION = "0.17.0"
+VERSION = "0.19.0"
 TODOS = "TODOS"
+NOTAS = "#NOTAS"       # la conversación con uno mismo: nunca se transmite
+MAX_APUNTE = 10000
 MAX_TEXTO = 128
 MAX_NOTA = 60
 VIGENCIA = 3600       # s que se da por buena una estación oída o una ruta

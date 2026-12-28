@@ -40,7 +40,7 @@ Scarica il file per il tuo sistema da [Releases](../../releases/latest). Si apre
 | Sistema | File | Come si apre |
 |---|---|---|
 | **Linux** (2018 o successivo) | `…-linux-x86_64.AppImage`<br>`…-linux-aarch64.AppImage` (Raspberry Pi a 64 bit) | `chmod +x RadioChat-*.AppImage` e doppio clic |
-| **Windows** 10 e 11, 64 bit | `…-windows-x64-portable.zip` | Estrai e apri `RadioChat.exe`. Non si installa; i dati restano nella cartella `datos` |
+| **Windows** 10 e 11, 64 bit | `…-windows-x64-portable.zip` | Estrai e apri `RadioChat.exe`. Non si installa |
 | **macOS** 10.15 o successivo, Intel | `…-macos-intel.dmg` | Trascina RadioChat in Applicazioni |
 | **macOS** 11 o successivo, serie M | `…-macos-apple-silicon.dmg` | Trascina RadioChat in Applicazioni |
 
@@ -102,6 +102,21 @@ ponte non ne attraversa un altro. JS8Call impiega da 1 a 3 minuti per messaggio:
 
 > In PMR446 molti Paesi non ammettono dati, né stazioni fisse o ripetitori. Controlla le tue norme prima di usare lì il ponte.
 
+## Messaggi lunghi, note e backup
+- **Messaggi lunghi:** fino a 9 parti, come gli SMS. Ognuna è confermata; dall'altra parte si vede un solo messaggio e si può chiedere la parte mancante.
+- **Le mie note:** una conversazione con se stessi, mai trasmessa. **Ricerca** in ogni conversazione con la lente.
+- **Backup:** ☰ → *Salva un backup*. Messaggi, rubrica, impostazioni e chiavi del telecomando; si apre anche su Android.
+- **Dati:** `~/.local/share/radiochat` e `~/.config/radiochat` su Linux, `~/Library/Application Support/RadioChat` su macOS, AppData su Windows.
+  Su chiavetta USB, crea un file vuoto `portable.txt` accanto a `RadioChat.exe`.
+
+## Avvisi meteo via radio
+Chi è in montagna senza copertura chiede via radio, e il computer di casa risponde con gli avvisi ufficiali AEMET (Spagna) per la sua posizione.
+Senza IA: RadioChat legge i dati da [mcp-meteo](https://github.com/maxlinux2000/mcp-meteo), installato sullo stesso computer, e lo avvia se serve.
+
+- **Chiedere:** il pulsante `METEO?`, o dal telefono tocca il nome della stazione → *Chiedi gli avvisi meteo qui*. Modi RadioChat e Rattlegram.
+- **Avvisare tutti:** *Impostazioni → Avvisa tutti del maltempo nella mia zona*: quando compare o cambia un avviso, ogni ora e alla fine. Spento di serie.
+- Senza Internet, con dati di oltre un'ora o fuori zona risponde NON SI SA, mai «nessun avviso».
+
 ## Telecomando
 Il pulsante **Comando** apre una barra a destra. Serve a fermare e riavviare via radio un tuo ripetitore, senza salire in montagna.
 
@@ -158,7 +173,7 @@ La connessione non è cifrata: non esporla a Internet. `--help` mostra le altre 
 Il risultato finisce in `salida/`. Su GitHub fa tutto `.github/workflows/paquetes.yml`: compila e prova ogni modifica, e pubblica una
 versione quando invii un'etichetta. Deve coincidere con `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.17.0 && git push origin v0.17.0
+git tag v0.19.0 && git push origin v0.19.0
 ```
 Per usarlo dal codice su Debian o Ubuntu: `bash instalar.sh`, poi `./radiochat`.
 
