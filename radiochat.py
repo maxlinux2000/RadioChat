@@ -84,6 +84,8 @@ class SalaEstacion(Sala):
             e.cancela(int(d["n"]))
         elif o == "anuncio":
             e.elegido.est.anunciate()             # por la radio del modo en el que se escribe
+        elif o == "llama":
+            e.elegido.est.llama()
         elif o == "mando":                        # obedecer órdenes a distancia: si, no o con clave nueva
             e.mando.activa(bool(d["si"]), d.get("clave"))
         elif o == "llave":

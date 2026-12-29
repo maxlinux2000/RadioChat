@@ -157,6 +157,10 @@ understand.
 | Clock | Does not matter | Correct to within 1 s | Does not matter |
 | If it does not arrive | Repeats, relays and stores | You repeat it, or leave it in another station's mailbox | Repeats. The app does not confirm |
 
+**Heartbeat and CQ in JS8Call.** That mode has two buttons. **Heartbeat** says you're listening; other stations answer by themselves with how well they receive you. **Announce me (CQ)** is the general
+call, for someone to talk to you. The heartbeat repeats as set in *☰ → Modes → JS8Call → Heartbeat*, with the original program's intervals: on demand, 10, 15, 30, 60 or any number of minutes.
+The button shows, in brackets, the time left until the next one.
+
 ✓ transmitted, on its way or in a mailbox · ✓✓ confirmed by the recipient.
 
 ## From your phone, on your own network

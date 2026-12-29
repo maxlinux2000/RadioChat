@@ -38,6 +38,7 @@ jobs:
       - run: python pruebas/prueba_modulos.py
       - run: python pruebas/prueba_ptt.py
       - run: python pruebas/prueba_radio.py
+      - run: python pruebas/prueba_latido.py
       - run: python pruebas/prueba_sistemas.py
       - run: python pruebas/prueba_paquete.py
 

@@ -160,6 +160,10 @@ format, que JS8Call ne comprend pas.
 | Horloge | Sans importance | À l'heure, à moins de 1 s près | Sans importance |
 | Si ça n'arrive pas | Répète, relaie et conserve | Vous le répétez, ou le laissez dans la boîte d'une autre station | Répète. L'application ne confirme pas |
 
+**Heartbeat et CQ dans JS8Call.** Ce mode a deux boutons. **Heartbeat** dit que vous êtes à l'écoute ; les autres répondent seuls avec le signal reçu. **M'annoncer (CQ)** est l'appel général,
+pour que quelqu'un vous parle. Le heartbeat se répète selon *☰ → Modes → JS8Call → Heartbeat*, avec les intervalles du programme d'origine : à la demande, 10, 15, 30, 60 ou le nombre de minutes voulu.
+Le bouton indique, entre parenthèses, le temps restant avant le prochain.
+
 ✓ émis, en route ou dans une boîte · ✓✓ confirmé par le destinataire.
 
 ## Depuis le téléphone, sur votre réseau

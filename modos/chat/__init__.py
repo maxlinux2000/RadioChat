@@ -293,6 +293,8 @@ class ModoChat(Modo):
 
     def periodo_anuncio(self):
         """Entre todos los que nos oímos, los anuncios no deben pasar del 10 % del tiempo de canal."""
+        if not super().periodo_anuncio():
+            return 0
         justo = (len(self.est.vecinos(self.clave)) + 1) * self.dura_anuncio / 0.10
         return max(super().periodo_anuncio(), min(justo, VIGENCIA / 2.2))
 

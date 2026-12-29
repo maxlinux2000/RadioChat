@@ -22,9 +22,11 @@ RE_NOMBRE = r"[A-Z0-9/]{3,11}"
 RE_AVISO = re.compile(r"\bMSG ID (\d+)")
 # lo que la persona escriba empezando así sale tal cual, sin envolverlo en MSG
 CRUDAS = ("QUERY ", "MSG TO:", ">")
+REPITE = (10, 15, 30, 60)                         # los mismos intervalos que ofrece JS8Call
 
 
 class ModoJS8(Modo):
+    llamada = True
     clave, nombre, orden = "js8", "JS8Call", 20
     programa, protocolo = "JS8Call", "JS8"
     descripcion = _("Compatible con el programa JS8Call original. Lento, en mayúsculas")
@@ -34,7 +36,12 @@ class ModoJS8(Modo):
                [(v.clave, _("{nombre}: turnos de {s} s, {hz} Hz", nombre=v.nombre, s=v.periodo, hz=round(v.ancho))) for v in VELOCIDADES]),
         Ajuste("confirma", _("Pedir confirmación"), 1, "si",
                _("Usa la orden MSG: el mensaje va al buzón del otro y su programa responde ACK. Sale sin acentos.")),
-        Ajuste("latidos", _("Contestar a los anuncios"), 1, "si",
+        Ajuste("hb", "Heartbeat", "15", "lista",
+               _("Dice a los demás que estás a la escucha y dónde, y ellos contestan con qué señal te reciben. Transmite solo."),
+               [("0", _("A petición, sin repetir")), *((str(n), _("Repetir cada {n} minutos", n=n)) for n in REPITE),
+                ("n", _("Repetir cada N minutos (intervalo propio)"))]),
+        Ajuste("hb_n", _("Intervalo propio, en minutos"), 20, "numero", minimo=5, maximo=1440, si=("hb", "n")),
+        Ajuste("latidos", _("Contestar a los heartbeat"), 1, "si",
                _("Dice a cada estación con qué señal llega, y si hay mensajes guardados para ella.")),
         Ajuste("buzon", _("Hacer de buzón"), 1, "si", _("Guarda mensajes que otros dejen para terceros y se los entrega.")),
         Ajuste("estado", _("Texto de STATUS"), "", "texto", _("Es lo que se contesta a quien pregunte STATUS?"), maximo=60),
@@ -406,6 +413,14 @@ class ModoJS8(Modo):
     async def anuncia(self):
         await self._emite(js.tramas_latido(self.est.yo, self.est.cfg["localizador"]),
                           VELOCIDAD[self.opcion("velocidad")], latido=True)
+
+    async def llama(self):
+        await self._emite(js.tramas_latido(self.est.yo, self.est.cfg["localizador"], cq=True), VELOCIDAD[self.opcion("velocidad")])
+
+    def periodo_anuncio(self):
+        """El heartbeat tiene su propio intervalo, como en JS8Call. El ajuste general es para los otros modos."""
+        v = self.opcion("hb")
+        return 60 * int(self.opcion("hb_n") if v == "n" else v)
 
     async def _emite(self, tramas, v, latido=False):
         """Una trama por turno, sin perder el compás."""

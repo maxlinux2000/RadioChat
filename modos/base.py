@@ -15,6 +15,7 @@ class Ajuste:
     opciones: list = field(default_factory=list)  # lista: [(valor, etiqueta)]
     minimo: int = 0
     maximo: int = 100                             # numero: tope; texto: largo máximo
+    si: tuple = ()                                # (otro ajuste, valor): solo sale en el panel con ese valor puesto
     oculto: bool = False                          # se guarda pero no sale en el panel
 
     def limpia(self, v):
@@ -40,6 +41,7 @@ class Modo:
     velocidades = []                              # objetos con .clave y .nombre
     ajustes = []
     preguntas = []                                # [(texto, ayuda)]: botones de la conversación
+    llamada = False                               # tiene CQ, aparte del anuncio
     anuncio_al_empezar = False                    # anunciarse nada más arrancar
 
     def __init__(self, est):
@@ -84,6 +86,9 @@ class Modo:
     async def anuncia(self):
         """Dice quién es la estación y dónde está."""
 
+    async def llama(self):
+        """Llamada general (CQ). Solo en los modos con llamada = True, que además tienen anuncio con botón propio."""
+
     def lista(self, f):
         """¿Toca ya volver a intentar un mensaje que estaba en espera?"""
         return False
@@ -123,7 +128,7 @@ class Modo:
         """Añade datos a la ficha de una estación oída."""
 
     def periodo_anuncio(self):
-        """Segundos entre anuncios. Un modo puede espaciarlos si el canal se llena."""
+        """Segundos entre anuncios, o 0 si no se repiten. Un modo puede espaciarlos si el canal se llena."""
         return self.est.cfg["anuncio_min"] * 60
 
     def lejanas(self):
@@ -137,5 +142,5 @@ class Modo:
     def ficha(self):
         return dict(clave=self.clave, nombre=self.nombre, descripcion=self.descripcion,
                     programa=self.programa or self.nombre, protocolo=self.protocolo,
-                    velocidades=[dict(clave=v.clave, nombre=v.nombre) for v in self.velocidades],
+                    llamada=self.llamada, velocidades=[dict(clave=v.clave, nombre=v.nombre) for v in self.velocidades],
                     ajustes=[asdict(a) for a in self.ajustes if not a.oculto], preguntas=self.preguntas)

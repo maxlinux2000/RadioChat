@@ -157,6 +157,10 @@ che JS8Call non capisce.
 | Orologio | Non importa | In orario, con meno di 1 s di errore | Non importa |
 | Se non arriva | Ripete, inoltra e conserva | Lo ripeti tu, o lo lasci nella casella di un'altra stazione | Ripete. L'app non conferma |
 
+**Heartbeat e CQ in JS8Call.** In questo modo ci sono due pulsanti. **Heartbeat** dice che sei in ascolto; gli altri rispondono da soli con il segnale con cui ti ricevono. **Annunciami (CQ)** è la
+chiamata generale, perché qualcuno ti parli. L'heartbeat si ripete secondo *☰ → Modi → JS8Call → Heartbeat*, con gli intervalli del programma originale: a richiesta, 10, 15, 30, 60 o i minuti che vuoi.
+Il pulsante mostra, tra parentesi, quanto manca al prossimo.
+
 ✓ trasmesso, in viaggio o in una casella · ✓✓ confermato dal destinatario.
 
 ## Dal telefono, nella tua rete

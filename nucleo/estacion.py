@@ -41,6 +41,9 @@ def completa_config(c):
     d["modos"] = {}
     for m in MODOS:
         p = puestos.get(m.clave) or {}
+        if m.clave == "js8" and p.get("hb") is None and c.get("anuncio_min") is not None:
+            n = int(c["anuncio_min"] or 0)        # hasta la 0.19 mandaba el ajuste general: se respeta el que hubiera
+            p = {**p, "hb": str(n) if str(n) in dict(next(a for a in m.ajustes if a.clave == "hb").opciones) else "n", "hb_n": n or 20}
         d["modos"][m.clave] = {a.clave: a.defecto if p.get(a.clave) is None else p[a.clave] for a in m.ajustes}
     claves = list(d["modos"])
     if d["red"] not in claves:
@@ -333,6 +336,7 @@ class Estacion:
         async with contextlib.AsyncExitStack() as pila:
             for r in antes:
                 await pila.enter_async_context(r.antena)
+            cada = [(r, r.red, r.elegido.periodo_anuncio()) for r in antes]
             self.cfg = d
             self._graba_config()
             sobra = self._reparte()
@@ -341,6 +345,9 @@ class Estacion:
                     await r.audio.cierra()
             if sobra:
                 await sobra.para()
+            for r, red, s in cada:                # otro intervalo: se cuenta desde ahora
+                if r in self.radios and (r.red, r.elegido.periodo_anuncio()) != (red, s):
+                    r.anuncio_en = None
             for r in self.radios:
                 if r in antes:
                     await r.cambia()
@@ -562,7 +569,9 @@ class Estacion:
         if len(rs) > 1 and error:
             x = next(x for x in rs if x["error"])
             error = _("{radio}: {e}", radio=self.modos[x["red"]].nombre, e=x["error"])
-        return dict(t="estado", red=self.cfg["red"], ajena={k: v[:3] for k, v in aj.items()}, aviso=self.elegido.aviso(),
+        r = self.elegido.est
+        hb = max(1, round((r.anuncio_en - time.monotonic()) / 60)) if self.elegido.llamada and r.anuncio_en else 0
+        return dict(t="estado", hb=hb, red=self.cfg["red"], ajena={k: v[:3] for k, v in aj.items()}, aviso=self.elegido.aviso(),
                     radios=rs, escribe=self.radios.index(self.elegido.est), puente=self.cfg["puente"], error=error)
 
     def _manda_estado(self):

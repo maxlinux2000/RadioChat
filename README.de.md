@@ -161,6 +161,10 @@ nicht versteht.
 | Uhrzeit | Egal | Auf weniger als 1 s genau | Egal |
 | Wenn es nicht ankommt | Wiederholt, leitet weiter und speichert | Du wiederholst es oder hinterlegst es im Postfach einer anderen Station | Wiederholt. Die App bestätigt nicht |
 
+**Heartbeat und CQ in JS8Call.** Dieser Modus hat zwei Knöpfe. **Heartbeat** sagt, dass du hörst; die anderen antworten von selbst, wie stark sie dich empfangen. **Ankündigen (CQ)** ist der allgemeine
+Anruf, damit dich jemand anspricht. Der Heartbeat wiederholt sich nach *☰ → Modi → JS8Call → Heartbeat*, mit den Abständen des Originalprogramms: auf Anforderung, 10, 15, 30, 60 oder beliebig viele Minuten.
+In Klammern steht auf dem Knopf, wie lange es bis zum nächsten dauert.
+
 ✓ gesendet, unterwegs oder in einem Postfach · ✓✓ vom Empfänger bestätigt.
 
 ## Vom Handy im eigenen Netz

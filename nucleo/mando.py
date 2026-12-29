@@ -107,7 +107,7 @@ class Mando:
     def _anuncia(self, s):
         for r in self.est.radios:                 # que los demás sepan si se puede contar con ella
             ya = time.monotonic() + s
-            if self.est.cfg["anuncio_min"]:
+            if r.elegido.periodo_anuncio():
                 r.anuncio_en = ya if r.anuncio_en is None else min(r.anuncio_en, ya)
 
     def recibe(self, autor, texto, modo):

@@ -14,11 +14,20 @@ Por probar con la radio, el móvil o el sistema de verdad
 [ ] Avisos reales de AEMET, sobre todo un aviso costero preguntando desde la playa.
 [ ] Android 0.9.0 en un móvil con Android 6 o 7: audio con el walkie, notificaciones y arranque al encender.
 
+[ ] Android 0.9.1: que el cable del walkie ya no abra el asistente de voz con la app a la vista (Pixel 3a).
+
 Por decidir
 -----------
+[ ] Si el sistema de sonido del ordenador se queda bloqueado al abrir la tarjeta, RadioChat entero se cuelga con él. Reproducido el 29-12. Puede
+    ser lo del 27-12, sin confirmar. Arreglo: abrir el audio aparte y enseñar el error.
 [ ] Avisos del tiempo por JS8Call: ya contesta, con un texto muy corto. A velocidad normal son varios minutos de radio.
 [ ] El borde mismo del Pirineo sigue fuera de la cobertura de mcp-meteo: sin aviso responde «no se sabe».
 [ ] Aún no se sabe por qué se colgó RadioChat el 27-12. Si vuelve a pasar, el motivo queda en cuelgue.txt, en la carpeta del registro.
+
+Hecho en 0.20.0 / Android 0.9.1
+-------------------------------
+[x] JS8Call: botón Heartbeat con los intervalos del original, y Anunciarme como CQ. Probado con JS8Call 2.2.0: lo entiende y contesta.
+[x] Android: las pulsaciones falsas del botón de auriculares se descartan con la app a la vista, y se avisa.
 
 Hecho en 0.19.0 / 0.8.0
 -----------------------

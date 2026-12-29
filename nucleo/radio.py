@@ -35,6 +35,7 @@ class Radio:
         self.oyendo = {}                          # confirmaciones que estamos a punto de dar
         self.anuncio_en = None                    # cuándo toca el próximo anuncio
         self.anuncio_ult = 0.0
+        self.llamada = False                      # hay que transmitir un CQ
         self.eco = False                          # queda por repetir un anuncio con novedades
         self.transmite, self.error = False, ""
         self.nivel, self.suelo, self.minimos = 0.0, None, deque(maxlen=30)
@@ -110,6 +111,7 @@ class Radio:
 
     def calla(self):
         """Corta lo que se esté transmitiendo."""
+        self.llamada = False
         for t in list(self.trabajos):
             self.parados.add(t)
             t.cancel()
@@ -208,7 +210,7 @@ class Radio:
         """Adelanta el próximo anuncio porque hay novedades."""
         ahora = time.monotonic()
         cuando = max(ahora, self.anuncio_ult + self.pausa_anuncio) + random.uniform(*self.retraso_anuncio)
-        if self.cfg["anuncio_min"] and (self.anuncio_en is None or cuando < self.anuncio_en):
+        if self.elegido.periodo_anuncio() and (self.anuncio_en is None or cuando < self.anuncio_en):
             self.anuncio_en = cuando
         self.eco = True
 
@@ -216,6 +218,13 @@ class Radio:
         if not self.yo:
             raise ValueError(_("Primero ponle nombre a tu estación"))
         self.anuncio_en = 0
+        self.mira.set()
+
+    def llama(self):
+        """CQ: llamada general, en los modos que la tienen. No cambia cuándo toca el próximo anuncio."""
+        if not self.yo:
+            raise ValueError(_("Primero ponle nombre a tu estación"))
+        self.llamada = self.elegido.llamada
         self.mira.set()
 
     # -------------------------------------------------------- transmisión
@@ -296,17 +305,21 @@ class Radio:
                 continue
             f = None
             try:
+                if self.llamada:
+                    self.llamada = False
+                    if self.elegido.llamada:
+                        await self._parable(self.elegido.llama())
                 manual = self.anuncio_en == 0
                 if self.anuncio_en is not None and time.monotonic() > self.anuncio_en:
                     self.anuncio_en = None
-                    if manual or self.cfg["anuncio_min"]:
+                    if manual or self.elegido.periodo_anuncio():
                         await self._parable(self.elegido.anuncia())
                     self.anuncio_ult = time.monotonic()
-                    if self.eco and self.cfg["anuncio_min"]:
+                    if self.eco and self.elegido.periodo_anuncio():
                         # dos estaciones que no se oyen entre sí pueden haber chocado: se repite una vez
                         self.eco = False
                         self.anuncio_en = self.anuncio_ult + self.pausa_anuncio * random.uniform(1, 2.5)
-                if self.cfg["anuncio_min"] and self.anuncio_en is None:
+                if self.elegido.periodo_anuncio() and self.anuncio_en is None:
                     self.anuncio_en = time.monotonic() + self.elegido.periodo_anuncio() * random.uniform(0.9, 1.1)
                 f = self._siguiente()
                 if f:
