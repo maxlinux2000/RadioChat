@@ -585,5 +585,22 @@
  "0 = nunca. Mínimo 5. Transmite solo, sin que toques nada. JS8Call no usa este valor: tiene su heartbeat, en Modos.": "0 = nie. Mindestens 5. Sendet von selbst. JS8Call nutzt diesen Wert nicht: Es hat seinen Heartbeat unter Modi.",
  "Heartbeat ({n} min)": "Heartbeat ({n} min)",
  "Anunciarme (CQ)": "Ankündigen (CQ)",
- "Transmite una llamada general, CQ CQ CQ, con tu nombre y tu zona": "Sendet einen allgemeinen Anruf, CQ CQ CQ, mit deinem Namen und deiner Zone"
+ "Transmite una llamada general, CQ CQ CQ, con tu nombre y tu zona": "Sendet einen allgemeinen Anruf, CQ CQ CQ, mit deinem Namen und deiner Zone",
+ "Actividad": "Aktivität",
+ "Actividad de JS8Call": "JS8Call-Aktivität",
+ "Qué mostrar": "Anzeigen",
+ "Para mí": "Für mich",
+ "Todo": "Alles",
+ "Has enviado un heartbeat": "Heartbeat gesendet",
+ "Has enviado un CQ": "CQ gesendet",
+ "Contesta a tu heartbeat: te recibe a {n} dB": "Antwortet auf deinen Heartbeat: empfängt dich mit {n} dB",
+ "Te pide {t}": "Fragt dich {t}",
+ "Responde {t}": "Antwortet {t}",
+ "Contestas a su heartbeat: lo recibes a {n} dB": "Du antwortest auf den Heartbeat: Empfang mit {n} dB",
+ "Le has contestado {t}": "Du hast geantwortet: {t}",
+ "Abrir la conversación con {e}": "Unterhaltung mit {e} öffnen",
+ "Plegar la actividad": "Aktivität einklappen",
+ "Ver la actividad de JS8Call": "JS8Call-Aktivität anzeigen",
+ "Aquí saldrá quién contesta a tu heartbeat y quién te pregunta algo.": "Hier erscheint, wer auf deinen Heartbeat antwortet und wer dich etwas fragt.",
+ "tú recibes su señal a {n} dB": "du empfängst sein Signal mit {n} dB"
 }

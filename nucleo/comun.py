@@ -2,7 +2,7 @@
 import math
 import re
 
-VERSION = "0.20.0"
+VERSION = "0.21.0"
 TODOS = "TODOS"
 NOTAS = "#NOTAS"       # la conversación con uno mismo: nunca se transmite
 MAX_APUNTE = 10000

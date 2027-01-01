@@ -173,6 +173,9 @@ que JS8Call no entiende.
 general, para que alguien te hable. El heartbeat se repite según *☰ → Modos → JS8Call → Heartbeat*, con los intervalos del programa original: a petición, 10, 15, 30, 60 o los minutos que quieras.
 Entre paréntesis, en el botón, lo que falta para el próximo.
 
+**Actividad en JS8Call.** La tira plegada de la derecha lleva la cuenta de lo nuevo. Al desplegarla se ve quién contesta a tu heartbeat y con qué señal te recibe, quién te pide algo (INFO?, SNR?…) y qué se le ha
+contestado. En *Todo* salen también los heartbeats de los demás. Pulsa una línea para abrir la conversación con esa estación. Se guardan las 300 últimas.
+
 ✓ transmitido, en camino o en un buzón · ✓✓ confirmado por el destinatario.
 
 ## Desde el móvil, en tu red
@@ -186,10 +189,10 @@ La conexión no va cifrada: no la expongas a Internet. `--help` muestra las dem�
 | Windows portable | `powershell -ExecutionPolicy Bypass -File empaqueta\windows.ps1` | Windows con Python 3.13 |
 | DMG | `bash empaqueta/macos.sh` | Un Mac del mismo tipo, con Python 3.13 |
 
-El resultado queda en `salida/`. En GitHub lo hace todo `.github/workflows/paquetes.yml`: con cada cambio compila y prueba, y al subir
-una etiqueta publica la versión. La etiqueta debe coincidir con `VERSION` en `nucleo/comun.py`:
+El resultado queda en `salida/`. En GitHub lo hace todo `.github/workflows/paquetes.yml`: al subir
+una etiqueta compila, prueba y publica la versión. La etiqueta debe coincidir con `VERSION` en `nucleo/comun.py`:
 ```
-git tag v0.19.0 && git push origin v0.19.0
+git tag v0.21.0 && git push origin v0.21.0
 ```
 Para usarlo desde el código en Debian o Ubuntu: `bash instalar.sh` y `./radiochat`.
 

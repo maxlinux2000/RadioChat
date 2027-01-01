@@ -165,6 +165,9 @@ nicht versteht.
 Anruf, damit dich jemand anspricht. Der Heartbeat wiederholt sich nach *☰ → Modi → JS8Call → Heartbeat*, mit den Abständen des Originalprogramms: auf Anforderung, 10, 15, 30, 60 oder beliebig viele Minuten.
 In Klammern steht auf dem Knopf, wie lange es bis zum nächsten dauert.
 
+**Aktivität in JS8Call.** Der eingeklappte Streifen rechts zählt die Neuigkeiten. Ausgeklappt zeigt er, wer auf deinen Heartbeat antwortet und wie stark er dich empfängt, wer dich etwas fragt (INFO?, SNR?…) und was
+geantwortet wurde. *Alles* zeigt auch die Heartbeats der anderen. Ein Klick auf eine Zeile öffnet die Unterhaltung. Die letzten 300 bleiben gespeichert.
+
 ✓ gesendet, unterwegs oder in einem Postfach · ✓✓ vom Empfänger bestätigt.
 
 ## Vom Handy im eigenen Netz
@@ -178,10 +181,10 @@ Die Verbindung ist nicht verschlüsselt: Mach sie nicht aus dem Internet erreich
 | Windows portable | `powershell -ExecutionPolicy Bypass -File empaqueta\windows.ps1` | Windows mit Python 3.13 |
 | DMG | `bash empaqueta/macos.sh` | Ein Mac desselben Typs mit Python 3.13 |
 
-Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Es baut und testet jede Änderung und
-veröffentlicht eine Version, wenn du einen Tag hochlädst. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
+Das Ergebnis liegt in `salida/`. Auf GitHub erledigt `.github/workflows/paquetes.yml` alles: Wenn du einen Tag hochlädst,
+baut und testet es und veröffentlicht die Version. Er muss mit `VERSION` in `nucleo/comun.py` übereinstimmen:
 ```
-git tag v0.19.0 && git push origin v0.19.0
+git tag v0.21.0 && git push origin v0.21.0
 ```
 Aus dem Quellcode unter Debian oder Ubuntu: `bash instalar.sh`, dann `./radiochat`.
 

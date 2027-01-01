@@ -161,6 +161,9 @@ understand.
 call, for someone to talk to you. The heartbeat repeats as set in *☰ → Modes → JS8Call → Heartbeat*, with the original program's intervals: on demand, 10, 15, 30, 60 or any number of minutes.
 The button shows, in brackets, the time left until the next one.
 
+**Activity in JS8Call.** The collapsed strip on the right counts what's new. Open it to see who answers your heartbeat and how well they receive you, who asks you something (INFO?, SNR?…) and what was
+answered. *All* also shows other stations' heartbeats. Click a line to open the conversation with that station. The last 300 are kept.
+
 ✓ transmitted, on its way or in a mailbox · ✓✓ confirmed by the recipient.
 
 ## From your phone, on your own network
@@ -174,10 +177,10 @@ The connection is not encrypted: do not expose it to the Internet. `--help` list
 | Windows portable | `powershell -ExecutionPolicy Bypass -File empaqueta\windows.ps1` | Windows with Python 3.13 |
 | DMG | `bash empaqueta/macos.sh` | A Mac of the same type, with Python 3.13 |
 
-The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: it builds and tests every change, and publishes a
-release when you push a tag. The tag must match `VERSION` in `nucleo/comun.py`:
+The result goes to `salida/`. On GitHub, `.github/workflows/paquetes.yml` does it all: when you push a tag it builds, tests
+and publishes the release. The tag must match `VERSION` in `nucleo/comun.py`:
 ```
-git tag v0.19.0 && git push origin v0.19.0
+git tag v0.21.0 && git push origin v0.21.0
 ```
 To run it from source on Debian or Ubuntu: `bash instalar.sh`, then `./radiochat`.
 

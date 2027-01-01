@@ -22,11 +22,14 @@ RE_NOMBRE = r"[A-Z0-9/]{3,11}"
 RE_AVISO = re.compile(r"\bMSG ID (\d+)")
 # lo que la persona escriba empezando así sale tal cual, sin envolverlo en MSG
 CRUDAS = ("QUERY ", "MSG TO:", ">")
+# lo que va a la barra de actividad; lo escrito a mano va a las conversaciones
+PIDEN = ("SNR?", "?", "INFO?", "STATUS?", "GRID?", "HEARING?", "AGN?", "QUERY", "QUERY MSGS", "QUERY CALL", "MSG TO:")
+RESPONDEN = ("SNR", "INFO", "STATUS", "GRID", "HEARING", "ACK", "NACK", "YES", "NO")
 REPITE = (10, 15, 30, 60)                         # los mismos intervalos que ofrece JS8Call
 
 
 class ModoJS8(Modo):
-    llamada = True
+    llamada = actividad = True
     clave, nombre, orden = "js8", "JS8Call", 20
     programa, protocolo = "JS8Call", "JS8"
     descripcion = _("Compatible con el programa JS8Call original. Lento, en mayúsculas")
@@ -93,6 +96,7 @@ class ModoJS8(Modo):
         orden, a = (m["orden"] or " ").strip(), m["a"]
         self._deduce(de, a, orden, f"{orden} {m['texto']}".strip() if m["entero"] else "")
         if m["latido"] and not m["cq"]:
+            est.anota(self.clave, "latido", de, m["zona"] or "", snr=t.snr)
             self._saluda(de, t)
             return
         if m["cq"]:
@@ -138,6 +142,13 @@ class ModoJS8(Modo):
         if orden in ("SNR", "HEARTBEAT SNR") and num is not None and not grupo:
             self.me_oye[autor] = (time.time(), num)
             est.avisa_contactos()
+        linea = self._visible(orden, num, texto) + ("" if m["entero"] else " […]")
+        if orden == "HEARTBEAT SNR" and num is not None and not grupo:
+            est.anota(self.clave, "teoye", autor, num=num, snr=t.snr)
+        elif orden in PIDEN:
+            est.anota(self.clave, "pide", autor, linea, snr=t.snr)
+        elif orden in RESPONDEN and not grupo:
+            est.anota(self.clave, "responde", autor, linea, num=num, snr=t.snr)
         q = RE_AVISO.search(texto) if orden in ("HEARTBEAT SNR", "YES") else None
         if q and contesta and not grupo:          # guarda algo para nosotros: se lo pedimos
             self._recoge(autor, int(q[1]), camino, t)
@@ -404,6 +415,8 @@ class ModoJS8(Modo):
         tramas = self._tramas(a, linea, v)
         self.est.bd.execute("update mensajes set ultimo=? where n=?", (time.time() + len(tramas) * v.periodo, f["n"]))
         await self._emite(tramas, v, latido=linea.startswith("HEARTBEAT"))
+        if f["auto"] and a != js.TODOS:
+            self.est.anota(self.clave, "contestas", a, linea)
         if not linea.startswith(("HEARTBEAT", "QUERY")):
             self.ultimo = (a, linea)
         if a in self.entregas and linea.startswith("MSG "):
@@ -413,9 +426,11 @@ class ModoJS8(Modo):
     async def anuncia(self):
         await self._emite(js.tramas_latido(self.est.yo, self.est.cfg["localizador"]),
                           VELOCIDAD[self.opcion("velocidad")], latido=True)
+        self.est.anota(self.clave, "heartbeat")
 
     async def llama(self):
         await self._emite(js.tramas_latido(self.est.yo, self.est.cfg["localizador"], cq=True), VELOCIDAD[self.opcion("velocidad")])
+        self.est.anota(self.clave, "cq")
 
     def periodo_anuncio(self):
         """El heartbeat tiene su propio intervalo, como en JS8Call. El ajuste general es para los otros modos."""

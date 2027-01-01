@@ -41,6 +41,7 @@ class Modo:
     velocidades = []                              # objetos con .clave y .nombre
     ajustes = []
     preguntas = []                                # [(texto, ayuda)]: botones de la conversación
+    actividad = False                             # lleva un registro de respuestas y consultas, que sale en la barra derecha
     llamada = False                               # tiene CQ, aparte del anuncio
     anuncio_al_empezar = False                    # anunciarse nada más arrancar
 
@@ -142,5 +143,5 @@ class Modo:
     def ficha(self):
         return dict(clave=self.clave, nombre=self.nombre, descripcion=self.descripcion,
                     programa=self.programa or self.nombre, protocolo=self.protocolo,
-                    llamada=self.llamada, velocidades=[dict(clave=v.clave, nombre=v.nombre) for v in self.velocidades],
+                    llamada=self.llamada, actividad=self.actividad, velocidades=[dict(clave=v.clave, nombre=v.nombre) for v in self.velocidades],
                     ajustes=[asdict(a) for a in self.ajustes if not a.oculto], preguntas=self.preguntas)

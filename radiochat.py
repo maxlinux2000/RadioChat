@@ -32,7 +32,7 @@ from nucleo.sistema import EMPAQUETADO, LINUX, MAC, RECURSOS, aviso_grave
 
 AQUI = RECURSOS
 PUERTO = 8073
-WEB = ("mapa.js", "agenda.js", "mando.js", "ordenes.js", "qr.js", "punto.js", "los.js", "vision.js", "partes.js", "buscador.js", "tema.js", "idioma.js", "icono.svg")
+WEB = ("mapa.js", "actividad.js", "agenda.js", "mando.js", "ordenes.js", "qr.js", "punto.js", "los.js", "vision.js", "partes.js", "buscador.js", "tema.js", "idioma.js", "icono.svg")
 LOCALES = ("127.0.0.1", "localhost", "::1")
 ZONAS = ("IN80DK", "IN80FL", "IN80HM", "IN80JN", "IN80LO", "IN80NP")
 

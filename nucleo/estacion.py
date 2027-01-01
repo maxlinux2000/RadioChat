@@ -139,6 +139,7 @@ class Estacion:
             create table if not exists enlaces(vecino text, estacion text, saltos int, hora real, red text,
                 primary key(vecino, estacion, red));
             create table if not exists puente(n integer primary key, red text, autor text, ref text);
+            create table if not exists actividad(n integer primary key autoincrement, hora real, red text, tipo text, de text, texto text, num int, snr real);
             create table if not exists vistos(clave text primary key, hora real);
             update mensajes set estado='cola' where estado='enviando';""")
         for tabla in ("mensajes", "contactos"):   # bases de datos de versiones anteriores
@@ -596,6 +597,14 @@ class Estacion:
         m["repite"] = bool(modo and m["mio"] and m["estado"] == "enviado" and modo.repetible(m))
         return m
 
+    def anota(self, red, tipo, de="", texto="", num=None, snr=None):
+        """Para la barra de actividad: lo que un modo recibe o contesta solo y no es un mensaje. Se conservan los 300 últimos."""
+        m = dict(hora=time.time(), red=red, tipo=tipo, de=de, texto=texto, num=num, snr=snr)
+        m["n"] = self.bd.execute("insert into actividad(hora,red,tipo,de,texto,num,snr) values(?,?,?,?,?,?,?)", tuple(m.values())).lastrowid
+        self.bd.execute("delete from actividad where n<=?", (m["n"] - 300,))
+        self.bd.commit()
+        self.avisa(dict(t="actividad", m=m))
+
     def avisa_mensaje(self, n):
         f = self.bd.execute("select * from mensajes where n=?", (n,)).fetchone()
         if f["tipo"] == "msg":
@@ -653,6 +662,7 @@ class Estacion:
         cfg = {k: v for k, v in self.cfg.items() if k not in ("mando", "mando_n", "parado", "llaves")}
         return dict(t="inicio", version=VERSION, cfg=cfg, mando=self.mando.ficha(), mensajes=[self._para_web(m) for m in ms],
                     contactos=self.contactos(), modos=[m.ficha() for m in self.modos.values()],
+                    actividad=[dict(a) for a in self.bd.execute("select * from actividad order by n")],
                     simulado=self.simulado is not None)
 
     def duracion(self, otro, texto, via=""):

@@ -585,5 +585,22 @@
  "0 = nunca. Mínimo 5. Transmite solo, sin que toques nada. JS8Call no usa este valor: tiene su heartbeat, en Modos.": "0 = never. Minimum 5. Transmits by itself. JS8Call doesn't use this value: it has its own heartbeat, under Modes.",
  "Heartbeat ({n} min)": "Heartbeat ({n} min)",
  "Anunciarme (CQ)": "Announce me (CQ)",
- "Transmite una llamada general, CQ CQ CQ, con tu nombre y tu zona": "Sends a general call, CQ CQ CQ, with your name and area"
+ "Transmite una llamada general, CQ CQ CQ, con tu nombre y tu zona": "Sends a general call, CQ CQ CQ, with your name and area",
+ "Actividad": "Activity",
+ "Actividad de JS8Call": "JS8Call activity",
+ "Qué mostrar": "What to show",
+ "Para mí": "For me",
+ "Todo": "All",
+ "Has enviado un heartbeat": "You sent a heartbeat",
+ "Has enviado un CQ": "You sent a CQ",
+ "Contesta a tu heartbeat: te recibe a {n} dB": "Answers your heartbeat: receives you at {n} dB",
+ "Te pide {t}": "Asks you {t}",
+ "Responde {t}": "Replies {t}",
+ "Contestas a su heartbeat: lo recibes a {n} dB": "You answer its heartbeat: you receive it at {n} dB",
+ "Le has contestado {t}": "You answered {t}",
+ "Abrir la conversación con {e}": "Open the conversation with {e}",
+ "Plegar la actividad": "Collapse activity",
+ "Ver la actividad de JS8Call": "Show JS8Call activity",
+ "Aquí saldrá quién contesta a tu heartbeat y quién te pregunta algo.": "Stations that answer your heartbeat or ask you something will appear here.",
+ "tú recibes su señal a {n} dB": "you receive its signal at {n} dB"
 }
